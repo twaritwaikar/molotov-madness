@@ -47,8 +47,11 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
   isolation. Sound effects are now imported as QOA on every platform.
 - **Page (web).** web/shell.html shows loading progress, starts the engine from the Play
   button (so that click unlocks audio), and has a full-screen button, a hint to turn phones
-  sideways and the credits. The game starts windowed and fills the browser window. The page
-  itself loads no analytics. Cloudflare adds its Web Analytics beacon at the edge, as on
+  sideways and the credits. Its logo is web/logo.webp (256 px, 9 KB), and the tab icon is
+  web/favicon.png (48 px, 3 KB): prepare-web ships them instead of the 167 KB icon that
+  Godot's export links. web/scripts/make-icons.gd remakes both from assets/icon.png with
+  Godot. The game starts windowed and fills the browser window. The page itself loads no
+  analytics. Cloudflare adds its Web Analytics beacon at the edge, as on
   every angadkambli.com site.
 
 ## Shader compile stalls
@@ -77,16 +80,18 @@ attractors or colliders: the patch matches Godot 4.7.2's shader sources.
 | index.wasm | 39.5 MB | 6.9 MB (brotli) | 6.9 MB |
 | index.pck | 24.6 MB | 7.6 MB (brotli) | 7.6 MB |
 | index.js | 280 KB | 280 KB | 74 KB (compressed by Cloudflare) |
-| index.html, icons, audio worklets | 238 KB | 238 KB | 350 KB |
-| **Total** | 64.6 MB | 15.0 MB | **14.9 MB** |
+| Page, icons, audio worklets | 238 KB | 83 KB | 20 KB |
+| Cloudflare Web Analytics beacon | | | 11 KB |
+| **Total** | 64.6 MB | 14.9 MB | **14.6 MB** |
 
-Engine files are cached for a year under their build id, so a repeat visit downloads only
-the page and icon. The page uses the 167 KB icon twice (tab and logo), and Chrome fetched it
-twice.
+The page downloads as 7 KB (Cloudflare compresses it), the logo as 9.7 KB and the favicon as
+3.2 KB, each once. Engine files are cached for a year under their build id, so a repeat
+visit only checks the page and icons for changes.
 
 ## Testing
 
-Tested in headless Chrome on Windows, in a desktop window and in phone emulation (touch,
-844 × 390): loading, menu, start, moving, throwing, the move to level 2, audio, and the hint
-to turn phones sideways. Not yet tested on real phones (Safari on iPhone included), in
-Firefox or Safari, with gamepads, or on touch laptops.
+Tested in headless Chrome on Windows, in a desktop window, in phone emulation (touch,
+844 × 390) and with a simulated standard gamepad: loading, menu, start, moving, throwing, the
+move to level 2, each device's level hints, audio, and the hint to turn phones sideways. Not
+yet tested on real phones (Safari on iPhone included), in Firefox or Safari, with a real
+gamepad, or on touch laptops.

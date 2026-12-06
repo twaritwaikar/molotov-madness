@@ -19,6 +19,9 @@
 // - Sets the viewport meta tag to VIEWPORT_META (viewport-fit=cover for notched phones).
 // - Copies CREDITS.md and the Godot licence (web/GODOT_LICENSE.txt) next to index.html; the
 //   loading screen (web/shell.html) links to both.
+// - Links web/favicon.png (48 px, ~3 KB) as the favicon instead of the full 512 px icon that
+//   Godot's export links, and leaves that icon out. The loading screen's logo is web/logo.webp.
+//   web/scripts/make-icons.gd makes both from the game icon.
 // - Writes precompressed.json for the Worker and _headers for the files served directly.
 // - Fails if any file in dist-web is over 25 MiB or there are more files than the Free plan allows.
 // Compressed outputs are cached in node_modules/.cache/prepare-web, keyed by content hash.
@@ -53,10 +56,13 @@ const TYPES = {
 // env(safe-area-inset-*), which needs viewport-fit=cover on notched phones.
 const VIEWPORT_META = `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">`;
 const VIEWPORT_TAG = /<meta\s+name=["']?viewport["']?[^>]*>/i;
-// Shipped next to index.html and linked from the loading screen.
+// Shipped next to index.html: the files that the loading screen links to, and the page's icons.
+const FAVICON = "favicon.png";
 const EXTRA_FILES = [
   { from: path.join(REPO_DIR, "CREDITS.md"), to: "CREDITS.md" },
   { from: path.join(WEB_DIR, "GODOT_LICENSE.txt"), to: "GODOT_LICENSE.txt" },
+  { from: path.join(WEB_DIR, FAVICON), to: FAVICON },
+  { from: path.join(WEB_DIR, "logo.webp"), to: "logo.webp" },
 ];
 // Applies to files served directly from Workers Static Assets (not to src/static.ts).
 // Everything else keeps the default "Cache-Control: public, max-age=0, must-revalidate" + ETag.
@@ -119,7 +125,8 @@ async function prepare(src, out, quality) {
   const html = await readFile(path.join(src, "index.html"), "utf8");
   const config = parseConfig(html, src);
   const exe = config.executable;
-  const files = (await listFiles(src)).filter((rel) => rel !== "index.html");
+  // <exe>.icon.png is Godot's favicon, the full-size icon; the page links FAVICON instead.
+  const files = (await listFiles(src)).filter((rel) => rel !== "index.html" && rel !== `${exe}.icon.png`);
   const hashes = new Map();
   for (const rel of files) hashes.set(rel, sha256(await readFile(path.join(src, rel))));
   // Engine files sit at the top level and are named after the executable.
@@ -198,11 +205,15 @@ function parseConfig(html, src) {
 }
 
 /**
- * Points the engine loader (GODOT_CONFIG) and the <script> tag at the build directory, and
- * replaces the viewport meta tag of the shell with VIEWPORT_META.
+ * Points the engine loader (GODOT_CONFIG) and the <script> tag at the build directory, replaces
+ * the viewport meta tag of the shell with VIEWPORT_META, and links FAVICON as the favicon.
  */
 function rewriteShell(html, config, urlOf) {
   const exe = config.executable;
+  // Godot's head include: <link id="-gd-engine-icon" rel="icon" type="image/png" href="<exe>.icon.png" />
+  const iconHref = `href="${exe}.icon.png"`;
+  const iconLinks = html.split(iconHref).length - 1;
+  if (iconLinks !== 1) throw new UsageError(`index.html should link ${exe}.icon.png once (the favicon), found ${iconLinks}`);
   const rewritten = { ...config, executable: urlOf(`${exe}.wasm`).slice(0, -".wasm".length) };
   if (typeof config.mainPack === "string") rewritten.mainPack = urlOf(config.mainPack);
   // The loader looks sizes up by the exact path it fetches; they drive the progress bar.
@@ -216,7 +227,8 @@ function rewriteShell(html, config, urlOf) {
   return html
     .replace(CONFIG_LINE, () => `const GODOT_CONFIG = ${JSON.stringify(rewritten)};`)
     .replace(script, () => `<script src="${urlOf(`${exe}.js`)}"></script>`)
-    .replace(VIEWPORT_TAG, () => VIEWPORT_META);
+    .replace(VIEWPORT_TAG, () => VIEWPORT_META)
+    .replace(iconHref, () => `href="${FAVICON}"`);
 }
 
 /** Brotli at `quality`, cached by content. Returns null when `onlyIfWorthIt` and it saves < 10%. */
@@ -295,6 +307,7 @@ async function verify(out) {
   }
   const html = await readFile(path.join(out, "index.html"), "utf8");
   if (!html.includes(VIEWPORT_META)) throw new UsageError(`${out}/index.html lacks ${VIEWPORT_META}; run npm run prepare-web.`);
+  if (!html.includes(`href="${FAVICON}"`)) throw new UsageError(`${out}/index.html does not link ${FAVICON}; run npm run prepare-web.`);
   // Everything the loader fetches must exist, as a file or through the manifest.
   const config = parseConfig(html, out);
   for (const rel of [`${config.executable}.js`, `${config.executable}.wasm`, config.mainPack ?? `${config.executable}.pck`]) {

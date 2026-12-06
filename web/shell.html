@@ -307,12 +307,12 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	// Phones and tablets: the game shows its virtual sticks there.
 	const touch = window.matchMedia('(pointer: coarse)').matches;
 
-	const icon = document.getElementById('-gd-engine-icon');
-	if (icon) {
-		byId('logo').src = icon.href;
-	} else {
-		byId('logo').remove();
-	}
+	// The logo is a 9 KB copy of the game icon that prepare-web ships next to the page
+	// (web/logo.webp), and the tab icon is web/favicon.png: neither loads the 512 px icon that
+	// Godot's export links. A raw export has no logo.webp, so there the logo is left out.
+	const logo = byId('logo');
+	logo.addEventListener('error', () => logo.remove());
+	logo.src = 'logo.webp';
 	byId('controls').textContent = touch
 		? 'Left thumb moves. Right thumb aims: let go to throw. Best in landscape.'
 		: 'Move with WASD or the arrow keys. Aim with the mouse: hold and release the button to throw. Gamepad: left stick moves, right stick aims and throws when released.';
