@@ -1,4 +1,5 @@
-class_name VirtualJoystick
+# Renamed from VirtualJoystick: Godot 4.7 has a built-in class with that name.
+class_name VirtualJoystickAddon
 
 extends Control
 
