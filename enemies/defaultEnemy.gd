@@ -38,7 +38,10 @@ func _physics_process(delta):
 	velocity = velocity * speed
 
 func _process(delta):
-	$MeshInstance3D.look_at(position - velocity)
+	# look_at fails (and logs an error) when the target is too close: enemies standing still,
+	# or slowing to a stop while they burn.
+	if velocity.length_squared() > 0.0001:
+		$MeshInstance3D.look_at(position - velocity)
 
 	var collision = move_and_collide(velocity*delta)
 	if collision:
