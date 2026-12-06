@@ -1,0 +1,89 @@
+# Molotov Madness on the web
+
+The web build runs at https://molotovmadness.angadkambli.com. It is exported with Godot 4.7.2
+and hosted on Cloudflare Workers Static Assets (Free plan).
+
+## Build and deploy
+
+1. Install the Godot 4.7.2 export templates, then export the Web preset:
+
+   ```
+   godot --headless --path . --export-release "Web" build/web/index.html
+   ```
+
+2. Prepare the files for hosting and deploy (Node 22.18 or later; `npx wrangler login` once):
+
+   ```
+   cd web
+   npm install
+   npm run prepare-web
+   npm run deploy
+   ```
+
+   `prepare-web` (web/scripts/prepare-web.mjs) moves the engine files into
+   `game/<build id>/`, stores index.wasm and index.pck brotli-compressed (the Worker in
+   web/src/static.ts serves them with `Content-Encoding: br`), and checks the Free plan's
+   limits, such as 25 MiB a file. `npm run deploy` runs that check again before uploading.
+
+## What changed for the web
+
+Desktop and Android builds keep their Forward+ look. The input changes apply everywhere.
+
+- **Renderer (web).** Compatibility (WebGL 2) instead of Forward+
+  (`renderer/rendering_method.web`). It has no SDFGI, SSIL, SSR or volumetric fog, so on that
+  renderer only (`State.is_compat`) the levels' WorldEnvironment adds a dim ambient light and
+  stronger glow (levels/world_environment.gd), the menu fades with depth fog instead of
+  volumetric fog (MainMenu.gd), and the rotating lights get a larger shadow bias.
+- **Input (all platforms).** Touch screens get twin sticks: the left one moves, the right one
+  aims, and letting go throws. Other devices use keyboard and mouse, or a gamepad whose right
+  stick aims and throws the same way. `State.input_mode` tracks the device used last, and
+  the menu's start prompt follows it.
+- **Download (web).** The export plugin in addons/web_export swaps the 4K floor and wall
+  textures and the MP3 music for the lean copies in assets/web/. The export uses VRAM
+  compression for desktop and mobile, and the single-threaded template needs no cross-origin
+  isolation. Sound effects are now imported as QOA on every platform.
+- **Page (web).** web/shell.html shows loading progress, starts the engine from the Play
+  button (so that click unlocks audio), and has a full-screen button, a hint to turn phones
+  sideways and the credits. The game starts windowed and fills the browser window. The page
+  loads no analytics; its `Cache-Control: no-transform` header stops Cloudflare from
+  injecting the Web Analytics beacon that the angadkambli.com zone adds to other sites.
+
+## Shader compile stalls
+
+The Compatibility renderer compiles shaders the first time it draws with them, and the web
+has no shader cache. On Windows, browsers translate WebGL to Direct3D 11, whose compiler is
+slow on Godot's large shaders. In Chrome on a laptop with Radeon 780M graphics, level 1
+froze for about 25 s and the first throw for about 8 s. Two changes bring that to about
+2.3 s while level 1 starts and about 0.1 s on the first throw:
+
+- web/shell.html patches shader sources before they compile. It replaces the default variants
+  that Godot compiles for every new material but this game never draws with (all of its draws
+  define `DISABLE_LIGHTMAP`), and the 2D variants of the particle shaders, with tiny stand-ins.
+  It also drops the particle shaders' loops over attractors and colliders, which the game
+  does not use.
+- `_warm_up_throw()` in player/player.gd burns an invisible molotov under the floor during
+  the level's first five frames, so the throw's shaders compile with the level's.
+
+**Re-check both after upgrading Godot**, or after adding lightmaps, 2D particles, or particle
+attractors or colliders: the patch matches Godot 4.7.2's shader sources.
+
+## Sizes
+
+| File | Exported | Stored on Cloudflare | Downloaded on a first visit |
+| --- | ---: | ---: | ---: |
+| index.wasm | 39.5 MB | 6.9 MB (brotli) | 6.9 MB |
+| index.pck | 24.6 MB | 7.6 MB (brotli) | 7.6 MB |
+| index.js | 280 KB | 280 KB | 74 KB (compressed by Cloudflare) |
+| index.html, icons, audio worklets | 238 KB | 238 KB | 350 KB |
+| **Total** | 64.6 MB | 15.0 MB | **14.9 MB** |
+
+Engine files are cached for a year under their build id, so a repeat visit downloads only
+the page and icon. The page uses the 167 KB icon twice (tab and logo), and Chrome fetched it
+twice.
+
+## Testing
+
+Tested in headless Chrome on Windows, in a desktop window and in phone emulation (touch,
+844 × 390): loading, menu, start, moving, throwing, the move to level 2, audio, and the hint
+to turn phones sideways. Not yet tested on real phones (Safari on iPhone included), in
+Firefox or Safari, with gamepads, or on touch laptops.
