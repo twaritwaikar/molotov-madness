@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "molotovmadness",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "upload_source_maps": true,
+  // Keep console output (errors), but not one log event per request.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+
+  // The game is served only from its custom domain; Wrangler creates the DNS record.
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "molotovmadness.angadkambli.com", "custom_domain": true }
+  ],
+
+  // The Godot web export, prepared by `npm run prepare-web` (scripts/prepare-web.mjs).
+  // Requests that match a file are served without running the Worker. Files that are stored
+  // pre-compressed (index.wasm, and index.pck when that saves enough) have no plain copy, so
+  // their requests reach the Worker (src/static.ts).
+  "assets": {
+    "directory": "./dist-web",
+    "binding": "ASSETS"
+  }
+}
