@@ -15,6 +15,52 @@ func _ready():
 	State.player_hit.connect(_get_hit)
 	State.turn_transition_on.connect(_enable_transition)
 	State.throw.connect(end_aiming)
+	if State.is_compat:
+		_warm_up_throw()
+
+# The Compatibility renderer (the web build) compiles each shader the first time it draws
+# with it, and in browsers on Windows that froze the game for a second or two on the first
+# throw. So on the level's first frames, which compile the level's own shaders anyway, an
+# inert molotov burns under the player and the floor, its lights turned down and its
+# flames slowed so that nothing shows.
+func _warm_up_throw():
+	var molotov = molotov_scene.instantiate()
+	molotov.set_script(null)
+	molotov.freeze = true
+	molotov.contact_monitor = false
+	molotov.collision_layer = 0
+	molotov.collision_mask = 0
+	var area = molotov.get_node("Area3D")
+	area.monitoring = false
+	area.collision_layer = 0
+	area.collision_mask = 0
+	for light in [molotov.get_node("OmniLight3D"), molotov.get_node("SpotLight3D"), molotov.get_node("Fire/OmniLight3D")]:
+		light.light_energy = 0.001
+	# Copies of the bottle's lights shine on the player and the floor, as on a real throw.
+	for light in [molotov.get_node("OmniLight3D"), molotov.get_node("SpotLight3D")]:
+		var copy = light.duplicate()
+		copy.position.y += 3.3
+		molotov.add_child(copy)
+	# Every level's floor ends at y = -1 or higher, and the flames reach 1.75 above
+	# y = -2.8. As a top-level node, the molotov stays there when the player turns or moves.
+	molotov.top_level = true
+	molotov.position = Vector3(global_position.x, -2.8, global_position.z)
+	# Slowed down, the flames barely rise.
+	var fire = molotov.get_node("Fire/GPUParticles3D")
+	fire.speed_scale = 0.001
+	fire.emitting = true
+	# The impact rings must run at full speed to compile their particle shader, so they get
+	# a tiny copy of their mesh (with the same material) instead.
+	var impact = molotov.get_node("Impact/GPUParticles3D")
+	var ring = impact.draw_pass_1.duplicate()
+	ring.inner_radius = 0.0005
+	ring.outer_radius = 0.001
+	impact.draw_pass_1 = ring
+	impact.emitting = true
+	add_child(molotov)
+	for i in 5:
+		await get_tree().process_frame
+	molotov.queue_free()
 
 func _get_hit():
 	$HurtAudioStream.play()

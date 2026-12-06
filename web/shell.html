@@ -332,6 +332,47 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		return;
 	}
 
+	// Faster shader compiles. On Windows, browsers run WebGL on Direct3D 11 (through ANGLE),
+	// whose shader compiler is slow on Godot's large shaders: the first level froze the game
+	// for 20 to 30 seconds and the first molotov for about 10. These changes remove most of
+	// that without changing anything on screen:
+	// - For each new material, Godot 4.7's Compatibility renderer also compiles a default
+	//   variant of the shader for every render mode, with every feature on (area lights and
+	//   lightmaps included). This game never draws with those variants: it has no lightmaps,
+	//   so every variant it draws with defines DISABLE_LIGHTMAP. They get a tiny stand-in.
+	// - In the same way, each particle material is also compiled for 2D particles, which the
+	//   game does not have. That variant gets a stand-in with the same outputs.
+	// - Particle shaders loop over attractors and colliders. The game has none, so the loops
+	//   never run; with a bound of zero the compiler drops them.
+	// Re-check this after upgrading Godot or adding lightmaps, 2D particles, or particle
+	// attractors or colliders.
+	const STUB_VERTEX = '#version 300 es\nvoid main() { gl_Position = vec4(0.0); }\n';
+	const STUB_FRAGMENT = '#version 300 es\nprecision mediump float;\nout vec4 frag_color;\nvoid main() { frag_color = vec4(0.0); }\n';
+	const LIGHTMAP_FLAGS = /^#define (DISABLE_LIGHTMAP|USE_LIGHTMAP|USE_LIGHTMAP_CAPTURE|USE_SH_LIGHTMAP)\s*$/m;
+	// The particle data that a particle process shader writes (transform feedback).
+	const PARTICLE_OUTPUTS = /^out highp vec4 out_\w+;/gm;
+	const PARTICLE_LOOPS = ['for (uint i = 0u; i < attractor_count; i++)', 'for (uint i = 0u; i < collider_count; i++)'];
+	const shaderSource = WebGL2RenderingContext.prototype.shaderSource;
+	WebGL2RenderingContext.prototype.shaderSource = function (shader, source) {
+		if (typeof source === 'string' && source.startsWith('#version')) {
+			if (source.includes('\n#define MAX_FORWARD_LIGHTS ') && !LIGHTMAP_FLAGS.test(source)) {
+				// A 3D scene shader in its default variant.
+				const vertex = this.getShaderParameter(shader, this.SHADER_TYPE) === this.VERTEX_SHADER;
+				source = vertex ? STUB_VERTEX : STUB_FRAGMENT;
+			} else if (source.includes('attractor_count') && !source.includes('\n#define MODE_3D\n')) {
+				// A particle process shader, for 2D particles.
+				const outputs = source.match(PARTICLE_OUTPUTS) || [];
+				source = `#version 300 es\n${outputs.join('\n')}\nvoid main() { gl_Position = vec4(0.0); }\n`;
+			} else if (source.includes('attractor_count')) {
+				// A particle process shader, for 3D particles.
+				for (const loop of PARTICLE_LOOPS) {
+					source = source.split(loop).join('for (uint i = 0u; i < 0u; i++)');
+				}
+			}
+		}
+		return shaderSource.call(this, shader, source);
+	};
+
 	const exe = GODOT_CONFIG['executable'];
 	const pack = GODOT_CONFIG['mainPack'] || `${exe}.pck`;
 	const engine = new Engine(Object.assign({}, GODOT_CONFIG, {

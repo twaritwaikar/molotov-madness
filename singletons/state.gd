@@ -26,7 +26,8 @@ var is_android = false
 var is_touch = false
 # True on the Compatibility renderer (the web build), which has no SDFGI, SSIL, SSR or
 # volumetric fog. The menu, the levels' WorldEnvironment and the rotating lights use it to
-# light the scenes differently there, while desktop and Android keep their look.
+# light the scenes differently there, while desktop and Android keep their look. The
+# player uses it to compile the throw's shaders early.
 var is_compat = false
 
 enum InputMode { KEYBOARD_MOUSE, TOUCH, GAMEPAD }
