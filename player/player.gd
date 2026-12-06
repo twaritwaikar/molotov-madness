@@ -117,9 +117,11 @@ func _process(delta):
 		$WalkingAudioStream.play()
 		footstep_time = default_footstep_time
 	
+	# Mouse throws set aiming; the touch and gamepad sticks set State.throw_is_pressed.
+	# Holding stops adding power after MAX_HOLD.
 	if aiming or State.throw_is_pressed:
 		hold_duration += delta
-		clampf(hold_duration, 0.0, MAX_HOLD)
+		hold_duration = clampf(hold_duration, 0.0, MAX_HOLD)
 
 func start_aiming():
 	aiming = true
