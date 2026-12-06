@@ -60,16 +60,8 @@ const EXTRA_FILES = [
 ];
 // Applies to files served directly from Workers Static Assets (not to src/static.ts).
 // Everything else keeps the default "Cache-Control: public, max-age=0, must-revalidate" + ETag.
-// The page adds no-transform: the angadkambli.com zone has the automatic setup of Cloudflare
-// Web Analytics on, and no-transform stops Cloudflare from injecting its beacon. The game
-// loads no analytics or trackers.
-const PAGE_CACHE_CONTROL = "public, max-age=0, must-revalidate, no-transform";
 const HEADERS_FILE = `/*
   X-Content-Type-Options: nosniff
-/
-  Cache-Control: ${PAGE_CACHE_CONTROL}
-/index.html
-  Cache-Control: ${PAGE_CACHE_CONTROL}
 /${GAME_DIR}/*
   Cache-Control: ${IMMUTABLE}
 /CREDITS.md

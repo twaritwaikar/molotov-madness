@@ -45,8 +45,8 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
 - **Page (web).** web/shell.html shows loading progress, starts the engine from the Play
   button (so that click unlocks audio), and has a full-screen button, a hint to turn phones
   sideways and the credits. The game starts windowed and fills the browser window. The page
-  loads no analytics; its `Cache-Control: no-transform` header stops Cloudflare from
-  injecting the Web Analytics beacon that the angadkambli.com zone adds to other sites.
+  itself loads no analytics. Cloudflare adds its Web Analytics beacon at the edge, as on
+  every angadkambli.com site.
 
 ## Shader compile stalls
 
