@@ -2,10 +2,17 @@
 .godot/
 
 # Godot-specific ignores
+# export_presets.cfg is committed (the Web preset); export credentials live in
+# .godot/export_credentials.cfg.
 .import/
 export.cfg
-export_presets.cfg
 export/*
+
+# Exports and web hosting (WEB.md)
+build/
+web/node_modules/
+web/dist-web/
+web/.wrangler/
 
 # Imported translations (automatically generated from CSV files)
 *.translation

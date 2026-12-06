@@ -11,12 +11,14 @@ config_version=5
 [application]
 
 config/name="Molotov-mocktail"
+config/name.web="Molotov Madness"
 run/main_scene="res://MainMenu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/bg_color=Color(1, 1, 1, 1)
 boot_splash/show_image=false
 boot_splash/use_filter=false
 config/icon="res://icon.svg"
+config/icon.web="res://assets/icon.png"
 
 [autoload]
 
@@ -25,6 +27,9 @@ State="*res://singletons/state.gd"
 [display]
 
 window/size/mode=3
+window/size/mode.web=0
+window/stretch/mode.web="canvas_items"
+window/stretch/aspect.web="expand"
 
 [editor]
 
@@ -130,4 +135,5 @@ pointing/emulate_mouse_from_touch=false
 
 [rendering]
 
+renderer/rendering_method.web="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
