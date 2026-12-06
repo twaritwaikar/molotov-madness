@@ -36,8 +36,11 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
   volumetric fog (MainMenu.gd), and the rotating lights get a larger shadow bias.
 - **Input (all platforms).** Touch screens get twin sticks: the left one moves, the right one
   aims, and letting go throws. Other devices use keyboard and mouse, or a gamepad whose right
-  stick aims and throws the same way. `State.input_mode` tracks the device used last, and
-  the menu's start prompt follows it.
+  stick aims and throws the same way. `State.input_mode` tracks the device used last. The
+  menu's start prompt follows it, and so do the hints of levels 1 and 2
+  (UI/control_hint.gd), even mid-level: "WASD? Click!" and "Clickhold" for keyboard and
+  mouse, "Left thumb? Right thumb!" and "Thumbhold" for touch, "Left stick? Right stick!" and
+  "Stickhold" for gamepads.
 - **Download (web).** The export plugin in addons/web_export swaps the 4K floor and wall
   textures and the MP3 music for the lean copies in assets/web/. The export uses VRAM
   compression for desktop and mobile, and the single-threaded template needs no cross-origin

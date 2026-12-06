@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://c3yvgv3perxem"]
+[gd_scene load_steps=12 format=3 uid="uid://c3yvgv3perxem"]
 
 [ext_resource type="PackedScene" uid="uid://cse1wtqs4legn" path="res://levels/world_environment.tscn" id="1_usiop"]
 [ext_resource type="PackedScene" uid="uid://bl7alpfbpakx6" path="res://levels/wall.tscn" id="2_r0ddf"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://levels/enemies.gd" id="8_qpios"]
 [ext_resource type="PackedScene" uid="uid://drlhsw2mep2m7" path="res://levels/floor.tscn" id="8_vingj"]
 [ext_resource type="FontFile" uid="uid://narb4fy6m5eo" path="res://assets/fonts/DangerNightPersonalUse-owdl4.otf" id="10_l3r81"]
+[ext_resource type="Script" path="res://UI/control_hint.gd" id="11_hint1"]
 
 [node name="Level1" type="Node3D"]
 
@@ -64,3 +65,8 @@ theme_override_font_sizes/normal_font_size = 100
 text = "WASD? Click!"
 scroll_active = false
 autowrap_mode = 0
+script = ExtResource("11_hint1")
+touch_text = "Left thumb?
+Right thumb!"
+gamepad_text = "Left stick?
+Right stick!"
