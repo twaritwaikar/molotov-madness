@@ -24,6 +24,10 @@ var is_android = false
 # Phones, tablets and touch laptops (native Android or a mobile browser): they get the
 # virtual twin sticks. Other devices use keyboard, mouse and gamepad only.
 var is_touch = false
+# True on the Compatibility renderer (the web build), which has no SDFGI, SSIL, SSR or
+# volumetric fog. The menu, the levels' WorldEnvironment and the rotating lights use it to
+# light the scenes differently there, while desktop and Android keep their look.
+var is_compat = false
 
 enum InputMode { KEYBOARD_MOUSE, TOUCH, GAMEPAD }
 # The kind of device used last. Touch and gamepad players face where they walk; mouse
@@ -40,6 +44,7 @@ func _ready():
 	if OS.get_name() == "Android":
 		is_android = true
 	is_touch = is_android or OS.has_feature("web_android") or OS.has_feature("web_ios") or DisplayServer.is_touchscreen_available()
+	is_compat = RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	if is_touch:
 		input_mode = InputMode.TOUCH
 	# window_input sees every event before any node can mark it as handled.

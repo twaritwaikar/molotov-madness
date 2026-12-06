@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://cse1wtqs4legn"]
+[gd_scene load_steps=3 format=3 uid="uid://cse1wtqs4legn"]
 
 [ext_resource type="Environment" uid="uid://dh1glnn0jxto8" path="res://assets/sky.tres" id="1_il0nv"]
+[ext_resource type="Script" path="res://levels/world_environment.gd" id="2_6wbsq"]
 
 [node name="WorldEnvironment" type="WorldEnvironment"]
 environment = ExtResource("1_il0nv")
+script = ExtResource("2_6wbsq")
