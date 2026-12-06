@@ -21,6 +21,14 @@ var switch_queued = true
 var throw_is_pressed = false
 var throw_vector = Vector3.ZERO
 var is_android = false
+# Phones, tablets and touch laptops (native Android or a mobile browser): they get the
+# virtual twin sticks. Other devices use keyboard, mouse and gamepad only.
+var is_touch = false
+
+enum InputMode { KEYBOARD_MOUSE, TOUCH, GAMEPAD }
+# The kind of device used last. Touch and gamepad players face where they walk; mouse
+# players face the cursor. The main menu shows the matching start prompt.
+var input_mode = InputMode.KEYBOARD_MOUSE
 
 signal camera_shake(intensity, time)
 signal player_hit
@@ -31,8 +39,21 @@ signal throw()
 func _ready():
 	if OS.get_name() == "Android":
 		is_android = true
+	is_touch = is_android or OS.has_feature("web_android") or OS.has_feature("web_ios") or DisplayServer.is_touchscreen_available()
+	if is_touch:
+		input_mode = InputMode.TOUCH
+	# window_input sees every event before any node can mark it as handled.
+	get_tree().root.window_input.connect(_on_window_input)
 	reset_variables()
 	pass # Replace with function body.
+
+func _on_window_input(event: InputEvent):
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		input_mode = InputMode.TOUCH
+	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
+		input_mode = InputMode.GAMEPAD
+	elif event is InputEventKey or event is InputEventMouseButton or event is InputEventMouseMotion:
+		input_mode = InputMode.KEYBOARD_MOUSE
 
 func reset_variables():
 	health = 100
