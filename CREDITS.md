@@ -21,9 +21,11 @@ Where the repository does not record a source, the entry says how the asset was 
   (assets/music/brostep-metal-fusion-with-polyrhythmic-elements-225089.mp3). Pixabay Content
   License. Identified by file name.
   The web build uses Ogg Vorbis re-encodes of both tracks (assets/web/).
-- Font: Danger Night (assets/fonts/DangerNightPersonalUse-owdl4.otf). Identified by file
-  name. Licence to check: this file is the font's "Personal Use" edition, which may not
-  cover a published game.
+- Font: Metal Mania by Dathan Boardman of Open Window (assets/fonts/MetalMania-Regular.ttf),
+  from the Google Fonts repository (https://github.com/google/fonts/tree/main/ofl/metalmania).
+  SIL Open Font License 1.1: the licence text is assets/fonts/MetalMania-OFL.txt, and the
+  web build ships it as METAL_MANIA_OFL.txt. Used unmodified. Every other text in the game
+  uses the Godot Engine's built-in font (Open Sans).
 - Floor and wall textures: Tiles Ceramic Square Large 001 (TilesCeramicSquareLarge001/).
   Identified by file name (Poliigon's naming); licence not recorded. The web build uses 1K
   copies (assets/web/).

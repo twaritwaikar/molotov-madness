@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://cqtl0yyf85es2" path="res://UI/HUD.tscn" id="5_2okk8"]
 [ext_resource type="Script" path="res://levels/enemies.gd" id="6_fo6xq"]
 [ext_resource type="PackedScene" uid="uid://cg71r6xm5itpw" path="res://enemies/defaultEnemy.tscn" id="7_oeoul"]
-[ext_resource type="FontFile" uid="uid://narb4fy6m5eo" path="res://assets/fonts/DangerNightPersonalUse-owdl4.otf" id="8_q4vkp"]
+[ext_resource type="FontVariation" path="res://assets/fonts/display_font.tres" id="8_q4vkp"]
 [ext_resource type="PackedScene" uid="uid://bl7alpfbpakx6" path="res://levels/wall.tscn" id="9_wpkyh"]
 [ext_resource type="PackedScene" uid="uid://drlhsw2mep2m7" path="res://levels/floor.tscn" id="10_52vso"]
 

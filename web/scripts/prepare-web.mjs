@@ -17,8 +17,9 @@
 //   original names with Content-Encoding: br (src/static.ts).
 // - Splits any stored file still over 25 MiB into parts that the Worker concatenates.
 // - Sets the viewport meta tag to VIEWPORT_META (viewport-fit=cover for notched phones).
-// - Copies CREDITS.md and the Godot licence (web/GODOT_LICENSE.txt) next to index.html; the
-//   loading screen (web/shell.html) links to both.
+// - Copies CREDITS.md, the Godot licence (web/GODOT_LICENSE.txt) and the licence of the
+//   game's font (assets/fonts/MetalMania-OFL.txt, as METAL_MANIA_OFL.txt) next to
+//   index.html; the loading screen (web/shell.html) links to all three.
 // - Links web/favicon.png (48 px, ~3 KB) as the favicon instead of the full 512 px icon that
 //   Godot's export links, and leaves that icon out. The loading screen's logo is web/logo.webp.
 //   web/scripts/make-icons.gd makes both from the game icon.
@@ -61,6 +62,7 @@ const FAVICON = "favicon.png";
 const EXTRA_FILES = [
   { from: path.join(REPO_DIR, "CREDITS.md"), to: "CREDITS.md" },
   { from: path.join(WEB_DIR, "GODOT_LICENSE.txt"), to: "GODOT_LICENSE.txt" },
+  { from: path.join(REPO_DIR, "assets", "fonts", "MetalMania-OFL.txt"), to: "METAL_MANIA_OFL.txt" },
   { from: path.join(WEB_DIR, FAVICON), to: FAVICON },
   { from: path.join(WEB_DIR, "logo.webp"), to: "logo.webp" },
 ];

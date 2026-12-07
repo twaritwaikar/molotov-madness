@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://cg71r6xm5itpw" path="res://enemies/defaultEnemy.tscn" id="7_xn4ef"]
 [ext_resource type="PackedScene" uid="uid://bl7alpfbpakx6" path="res://levels/wall.tscn" id="8_1sa3b"]
 [ext_resource type="PackedScene" uid="uid://drlhsw2mep2m7" path="res://levels/floor.tscn" id="9_u1etf"]
-[ext_resource type="FontFile" uid="uid://narb4fy6m5eo" path="res://assets/fonts/DangerNightPersonalUse-owdl4.otf" id="10_fh3ho"]
+[ext_resource type="FontVariation" path="res://assets/fonts/display_font.tres" id="10_fh3ho"]
 
 [node name="Level3" type="Node3D"]
 

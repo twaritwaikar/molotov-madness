@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://UI/HUD.gd" id="1_7eqeu"]
 [ext_resource type="PackedScene" uid="uid://dsobtb2o60p42" path="res://UI/oxygenbar.tscn" id="1_b3tps"]
-[ext_resource type="FontFile" uid="uid://narb4fy6m5eo" path="res://assets/fonts/DangerNightPersonalUse-owdl4.otf" id="2_l0ide"]
+[ext_resource type="FontVariation" path="res://assets/fonts/display_font.tres" id="2_l0ide"]
 [ext_resource type="PackedScene" uid="uid://c1xq60ojgi4d" path="res://UI/health_bar.tscn" id="3_adu3w"]
 [ext_resource type="PackedScene" uid="uid://dmr0fcamx7t56" path="res://addons/virtual_joystick/virtual_joystick_scene.tscn" id="5_d1jrk"]
 

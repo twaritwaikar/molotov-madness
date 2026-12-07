@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://narb4fy6m5eo"
-path="res://.godot/imported/DangerNightPersonalUse-owdl4.otf-1d8d1486abdcd401468ac93155f30923.fontdata"
+uid="uid://sglpgmeg7436"
+path="res://.godot/imported/MetalMania-Regular.ttf-302dc44538860185b51db76484303356.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/DangerNightPersonalUse-owdl4.otf"
-dest_files=["res://.godot/imported/DangerNightPersonalUse-owdl4.otf-1d8d1486abdcd401468ac93155f30923.fontdata"]
+source_file="res://assets/fonts/MetalMania-Regular.ttf"
+dest_files=["res://.godot/imported/MetalMania-Regular.ttf-302dc44538860185b51db76484303356.fontdata"]
 
 [params]
 
@@ -22,8 +22,8 @@ msdf_size=48
 allow_system_fallback=true
 force_autohinter=false
 modulate_color_glyphs=false
-hinting=1
-subpixel_positioning=1
+hinting=3
+subpixel_positioning=4
 keep_rounding_remainders=true
 oversampling=0.0
 Fallbacks=null
