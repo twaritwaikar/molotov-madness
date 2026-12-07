@@ -13,7 +13,14 @@ var shaken_total = Vector3(0, 0, 0)
 var transition = false
 
 func _ready():
-	if(OS.get_name() != "Android"):
+	# The blue light shining down from the camera lights the floors where the renderer has no
+	# global illumination: on Android, and in navy on the Compatibility renderer (the web
+	# build), whose floors were otherwise black until a molotov burned. It is dim there, so
+	# that the fire still lights the floor warmly (WEB.md).
+	if State.is_compat:
+		$DirectionalLight3D.light_color = Color(0.06, 0.2, 0.46)
+		$DirectionalLight3D.light_energy = 0.8
+	elif(OS.get_name() != "Android"):
 		$DirectionalLight3D.queue_free()
 	State.turn_transition_on.connect(enable_transition)
 	State.camera_shake.connect(shake)

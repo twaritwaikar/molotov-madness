@@ -31,9 +31,11 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
 
 - **Renderer (web).** Compatibility (WebGL 2) instead of Forward+
   (`renderer/rendering_method.web`). It has no SDFGI, SSIL, SSR or volumetric fog, so on that
-  renderer only (`State.is_compat`) the levels' WorldEnvironment adds a dim ambient light and
-  stronger glow (levels/world_environment.gd), the menu fades with depth fog instead of
-  volumetric fog (MainMenu.gd), and the rotating lights get a larger shadow bias.
+  renderer only (`State.is_compat`) the camera keeps the light that shines down from it, dim
+  and navy, which lights the floors (testing/camera.gd; without it they stayed black until a
+  molotov burned), the levels' WorldEnvironment adds a dim ambient light and stronger glow
+  (levels/world_environment.gd), the menu fades with depth fog instead of volumetric fog
+  (MainMenu.gd), and the rotating lights get a larger shadow bias.
 - **Input (all platforms).** Touch screens get twin sticks: the left one moves, the right one
   aims, and letting go throws. Other devices use keyboard and mouse, or a gamepad whose right
   stick aims and throws the same way. `State.input_mode` tracks the device used last. The
@@ -60,7 +62,8 @@ The Compatibility renderer compiles shaders the first time it draws with them, a
 has no shader cache. On Windows, browsers translate WebGL to Direct3D 11, whose compiler is
 slow on Godot's large shaders. In Chrome on a laptop with Radeon 780M graphics, level 1
 froze for about 25 s and the first throw for about 8 s. Two changes bring that to about
-2.3 s while level 1 starts and about 0.1 s on the first throw:
+2.5 s while level 1 starts and about 0.1 s on the first throw (the camera's light, kept on
+the web to light the floors, added about 0.2 s to the start):
 
 - web/shell.html patches shader sources before they compile. It replaces the default variants
   that Godot compiles for every new material but this game never draws with (all of its draws
