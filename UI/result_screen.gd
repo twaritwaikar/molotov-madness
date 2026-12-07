@@ -347,8 +347,9 @@ func _stick_tilt(event: InputEvent) -> int:
 
 
 ## Keys and gamepad buttons on the lose screen. Until the player moves the focus, any of them
-## tries again; after that only Enter, Space and gamepad A pick. The left and right arrow
-## keys, Tab and the d-pad move the focus, not A and D, which players still steering press.
+## tries again, even with the mouse over Menu; after that only Enter, Space and gamepad A pick.
+## The left and right arrow keys, Tab and the d-pad move the focus, not A and D, which players
+## still steering press.
 func _lose_input(event: InputEvent):
 	# Clicks and taps go to the buttons and the background (_on_background_input).
 	if not (event is InputEventKey or event is InputEventJoypadButton) or not _is_new_press(event):
@@ -365,7 +366,10 @@ func _lose_input(event: InputEvent):
 		_move_focus(1)
 	elif key == KEY_TAB:
 		_move_focus(1 if _nav.selected == _buttons[0] else -1)
-	elif _counting or key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] or button == JOY_BUTTON_A:
+	elif _counting:
+		# What the hint says, whatever is selected: passing the mouse over Menu selects it.
+		_try_again()
+	elif key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] or button == JOY_BUTTON_A:
 		_nav.selected.activate()
 
 
