@@ -156,7 +156,7 @@ func _controls() -> Control:
 		State.InputMode.GAMEPAD:
 			return _lines([["Left stick moves", "·", "right stick aims", "·", "let go to throw"], ["Start pauses"]], size)
 	# The keys are drawn as key caps.
-	return _lines([["[W]", "[A]", "[S]", "[D]", "move", "·", "mouse aims", "·", "click to throw"], ["[Esc]", "pause"]], size)
+	return _lines([["[W]", "[A]", "[S]", "[D]", "move", "·", "mouse aims", "·", "hold and let go to throw"], ["[Esc]", "pause"]], size)
 
 
 ## Fixed lines of words and key caps ("[Esc]"), each centred, which never wrap: the card
