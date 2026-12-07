@@ -111,11 +111,11 @@ func _build():
 	_root.add_child(hint)
 
 	if touch:
-		_sound_button = GameButton.new("", 80)
+		_sound_button = GameButton.new("", GameButton.TOUCH_HEIGHT)
 		_sound_button.plain_style = true
 		_sound_button.radius = 16
-		_sound_button.min_width = 80
-		_sound_button.size = Vector2(80, 80)
+		_sound_button.min_width = GameButton.TOUCH_HEIGHT
+		_sound_button.size = Vector2(GameButton.TOUCH_HEIGHT, GameButton.TOUCH_HEIGHT)
 		_sound_button.position = Vector2(UIKit.left_margin(22.0), UIKit.top_margin(18.0))
 	else:
 		_sound_button = GameButton.new("Sound", 48, 28)

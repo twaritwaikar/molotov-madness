@@ -79,12 +79,13 @@ func _ready():
 	_hud.add_child(arrow)
 	_plate = HudPlate.new()
 	_hud.add_child(_plate)
-	_pause_button = GameButton.new("", 80)
+	# Touch only, as tall as the touch buttons.
+	_pause_button = GameButton.new("", GameButton.TOUCH_HEIGHT)
 	_pause_button.plain_style = true
 	_pause_button.radius = 16
-	_pause_button.min_width = 80
+	_pause_button.min_width = GameButton.TOUCH_HEIGHT
 	_pause_button.icon = GameButton.Icon.PAUSE
-	_pause_button.size = Vector2(80, 80)
+	_pause_button.size = Vector2(GameButton.TOUCH_HEIGHT, GameButton.TOUCH_HEIGHT)
 	_pause_button.pressed.connect(State.pause_requested.emit)
 	_hud.add_child(_pause_button)
 	arrow.keep_clear = [_plate, _pause_button]
