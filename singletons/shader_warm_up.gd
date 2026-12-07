@@ -13,6 +13,13 @@ const KEPT_SCRIPTS := ["res://levels/world_environment.gd", "res://levels/wall.g
 # Offscreen frames drawn with the molotov, as in the level's first frames, then without it.
 const FRAMES := 5
 
+## Emitted when the warm-up is over and the game runs again. The menu keeps "Loading..."
+## up until then (MainMenu.gd).
+signal finished
+
+## True once the warm-up is over, and on renderers that need none.
+var done := false
+
 # Kept loaded with their materials and shaders, so that the programs compiled for them are
 # still there when the level starts.
 var _level_scene: PackedScene
@@ -21,6 +28,7 @@ var _molotov_scene: PackedScene
 
 func _ready():
 	if not State.is_compat:
+		done = true
 		queue_free()
 		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -52,6 +60,8 @@ func _ready():
 	viewport.queue_free()
 	await get_tree().process_frame
 	get_tree().paused = false
+	done = true
+	finished.emit()
 
 
 # Takes the level's scripts out, but those in KEPT_SCRIPTS, and silences it. Its particles

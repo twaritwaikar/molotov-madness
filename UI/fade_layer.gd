@@ -4,6 +4,10 @@ extends CanvasLayer
 ## changes. Leaving a scene: the ink fades in, the label shows, and after two frames (so
 ## that they are on screen) the next scene loads. The new scene calls reveal() once its
 ## first frames, which compile its shaders, are done; the ink then fades out.
+##
+## When the web build opens, the menu's white opening is on screen while level 1's shaders
+## compile (singletons/shader_warm_up.gd): cover_launch() shows "Loading..." in ink on the
+## white from the first frame, and the menu calls reveal() when the warm-up is over.
 
 const UIKit = preload("res://UI/ui_kit.gd")
 
@@ -31,8 +35,9 @@ func _ready():
 	_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.visible = false
-	_rect.add_child(_label)
+	add_child(_label)
 	visible = false
 
 
@@ -47,9 +52,12 @@ func change_scene(scene: PackedScene, fade_time := 0.15, before_change := Callab
 	_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 	if _tween:
 		_tween.kill()
+	_label.visible = false
 	_tween = create_tween()
 	_tween.tween_property(_rect, "modulate:a", 1.0, fade_time * (1.0 - _rect.modulate.a))
 	await _tween.finished
+	_label.add_theme_color_override("font_color", UIKit.CREAM)
+	_label.modulate.a = 1.0
 	_label.visible = true
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -60,18 +68,27 @@ func change_scene(scene: PackedScene, fade_time := 0.15, before_change := Callab
 	_covered_frames = 0
 
 
+## Shows "Loading..." in ink over the scene, with no ink fill, until reveal().
+func cover_launch():
+	visible = true
+	_label.add_theme_color_override("font_color", UIKit.INK)
+	_label.modulate.a = 1.0
+	_label.visible = true
+	_covered_frames = 0
+
+
 ## The new scene is ready to be seen.
 func reveal():
 	if _covered_frames < 0:
 		return
 	_covered_frames = -1
 	busy = false
-	_label.visible = false
 	if _tween:
 		_tween.kill()
-	_tween = create_tween()
+	_tween = create_tween().set_parallel()
 	_tween.tween_property(_rect, "modulate:a", 0.0, FADE_OUT_TIME)
-	_tween.tween_callback(_hide_if_clear)
+	_tween.tween_property(_label, "modulate:a", 0.0, FADE_OUT_TIME * 0.6)
+	_tween.chain().tween_callback(_hide_if_clear)
 
 
 func is_covering() -> bool:
@@ -81,6 +98,7 @@ func is_covering() -> bool:
 func _hide_if_clear():
 	if not busy:
 		visible = false
+		_label.visible = false
 		_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 

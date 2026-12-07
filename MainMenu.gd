@@ -42,8 +42,17 @@ func _ready():
 	else:
 		ui.fade_in(time_to_reveal, 0.6)
 	State.menu_revealed = true
+	# On the web, level 1's shaders compile while the game opens, and the opening's first
+	# frames stay on screen meanwhile (singletons/shader_warm_up.gd): "Loading..." shows on
+	# them until the warm-up is over.
+	var warm_up = get_node_or_null("/root/ShaderWarmUp")
+	var warming_up: bool = warm_up != null and not warm_up.done
+	if warming_up:
+		State.fader.cover_launch()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if warming_up and is_instance_valid(warm_up) and not warm_up.done:
+		await warm_up.finished
 	State.fader.reveal()
 
 func _process(delta):
