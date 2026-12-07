@@ -33,7 +33,7 @@ func _process(delta):
 						overlapping_body.burn()
 			if overlapping_body.get_meta("is_player", false) == true:
 				if not has_hit_player:
-					State.decrease_health_by(10)
+					State.decrease_health_by(10, State.Cause.FIRE)
 					has_hit_player = true
 
 func _on_body_entered(body):

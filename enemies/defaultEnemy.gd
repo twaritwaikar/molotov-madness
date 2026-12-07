@@ -30,7 +30,8 @@ func _physics_process(delta):
 			#rotate_y(randf_range(PI/2, 1.5*PI))
 			#velocity = ($moveTarget.position - position).normalized() * speed
 	if(enemy_type == "default"):
-		if(isHit) and target.is_inside_tree() and !target.is_queued_for_deletion():
+		# The player is freed when it dies, while burning enemies still run.
+		if(isHit) and is_instance_valid(target) and target.is_inside_tree() and !target.is_queued_for_deletion():
 			velocity = target.position - position
 			velocity.y = 0
 	#print(velocity, target.position, position, target.position - position)
@@ -79,6 +80,6 @@ func burn():
 func _on_body_entered(body):
 	if body.get_meta("is_player", false) == true:
 		if is_burning():
-			State.decrease_health_by(20)
+			State.decrease_health_by(20, State.Cause.CREATURE)
 		else:
-			State.decrease_health_by(10)
+			State.decrease_health_by(10, State.Cause.CREATURE)

@@ -16,8 +16,10 @@ var mouse_position = null
 
 func _ready():
 	State.player_hit.connect(_get_hit)
+	State.suffocating.connect(_get_hit)
 	State.turn_transition_on.connect(_enable_transition)
 	State.throw.connect(end_aiming)
+	State.pause_requested.connect(cancel_aiming)
 	if State.is_compat:
 		_warm_up_throw()
 
@@ -69,14 +71,24 @@ func _get_hit():
 	$HurtAudioStream.play()
 
 func _enable_transition(alive):
+	cancel_aiming()
 	if not alive:
 		queue_free()
 
-func _physics_process(delta):	
+## Drops a throw being charged: when the game pauses, and when the level's result is locked.
+func cancel_aiming():
+	aiming = false
+	hold_duration = 0.0
+	State.throw_is_pressed = false
+
+func _physics_process(delta):
 	#var input_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var input_dir := Vector2.ZERO
-	input_dir.x = Input.get_axis("ui_left", "ui_right")
-	input_dir.y = Input.get_axis("ui_up", "ui_down")
+	if not State.result_locked:
+		input_dir.x = Input.get_axis("ui_left", "ui_right")
+		input_dir.y = Input.get_axis("ui_up", "ui_down")
+	if input_dir != Vector2.ZERO:
+		State.has_moved = true
 	var direction = (Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction:
 		velocity.x = direction.x * SPEED
@@ -109,6 +121,8 @@ func _face_mouse():
 		look_at(Vector3(hit.x, global_position.y, hit.z))
 
 func _input(event):
+	if State.result_locked:
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if not aiming and event.pressed:
 			start_aiming()
@@ -135,9 +149,13 @@ func start_aiming():
 	aiming = true
 
 func end_aiming():
+	if State.result_locked:
+		cancel_aiming()
+		return
 	var applied_power = hold_duration / MAX_HOLD
 	_throw_molotov(transform.basis * Vector3.FORWARD + Vector3.UP * 3.0, throw_power * applied_power)
-	
+	State.has_thrown = true
+
 	aiming = false
 	hold_duration = 0.0
 
