@@ -28,8 +28,8 @@ State="*res://singletons/state.gd"
 
 window/size/mode=3
 window/size/mode.web=0
-window/stretch/mode.web="canvas_items"
-window/stretch/aspect.web="expand"
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [editor]
 

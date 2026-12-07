@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://cpjji7220o1is"]
+[gd_scene load_steps=10 format=3 uid="uid://cpjji7220o1is"]
 
 [ext_resource type="PackedScene" uid="uid://cse1wtqs4legn" path="res://levels/world_environment.tscn" id="1_d1561"]
 [ext_resource type="PackedScene" uid="uid://c3qimjdn87g68" path="res://levels/camera_3d.tscn" id="2_s6nje"]
@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" uid="uid://cg71r6xm5itpw" path="res://enemies/defaultEnemy.tscn" id="7_xn4ef"]
 [ext_resource type="PackedScene" uid="uid://bl7alpfbpakx6" path="res://levels/wall.tscn" id="8_1sa3b"]
 [ext_resource type="PackedScene" uid="uid://drlhsw2mep2m7" path="res://levels/floor.tscn" id="9_u1etf"]
-[ext_resource type="FontVariation" path="res://assets/fonts/display_font.tres" id="10_fh3ho"]
 
 [node name="Level3" type="Node3D"]
 
@@ -54,17 +53,3 @@ transform = Transform3D(1.00711, 0, -0.707107, 0, 1, 0, 1.00711, 0, 0.707107, 1.
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1, 29.9)
 
 [node name="Floor" parent="Architecture" instance=ExtResource("9_u1etf")]
-
-[node name="RichTextLabel" type="RichTextLabel" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 35.0
-offset_top = -127.0
-offset_right = 400.0
-grow_vertical = 0
-theme_override_fonts/normal_font = ExtResource("10_fh3ho")
-theme_override_font_sizes/normal_font_size = 100
-text = "Fast AF boiiiiiii"
-scroll_active = false
-autowrap_mode = 0

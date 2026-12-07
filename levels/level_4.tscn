@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://bfa80pi8b0y46"]
+[gd_scene load_steps=11 format=3 uid="uid://bfa80pi8b0y46"]
 
 [ext_resource type="PackedScene" uid="uid://cse1wtqs4legn" path="res://levels/world_environment.tscn" id="1_30oke"]
 [ext_resource type="PackedScene" uid="uid://c3qimjdn87g68" path="res://levels/camera_3d.tscn" id="2_udl5x"]
@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" uid="uid://cg71r6xm5itpw" path="res://enemies/defaultEnemy.tscn" id="7_arica"]
 [ext_resource type="PackedScene" uid="uid://bl7alpfbpakx6" path="res://levels/wall.tscn" id="8_vaup8"]
 [ext_resource type="PackedScene" uid="uid://drlhsw2mep2m7" path="res://levels/floor.tscn" id="9_dbdgy"]
-[ext_resource type="FontVariation" path="res://assets/fonts/display_font.tres" id="10_j1v8e"]
 [ext_resource type="PackedScene" uid="uid://b3e0nmxjpemxt" path="res://lights/rotating_lights.tscn" id="11_jxxtv"]
 
 [node name="Level4" type="Node3D"]
@@ -84,20 +83,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1, -30.1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1, 29.9)
 
 [node name="Floor" parent="Island/Island2" instance=ExtResource("9_dbdgy")]
-
-[node name="RichTextLabel" type="RichTextLabel" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 35.0
-offset_top = -127.0
-offset_right = 637.0
-grow_vertical = 0
-theme_override_fonts/normal_font = ExtResource("10_j1v8e")
-theme_override_font_sizes/normal_font_size = 100
-text = "Border Control"
-scroll_active = false
-autowrap_mode = 0
 
 [node name="RotatingLights" parent="." instance=ExtResource("11_jxxtv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 5, -14)

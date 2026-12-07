@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://cjhiu5wjvhm81"]
+[gd_scene load_steps=10 format=3 uid="uid://cjhiu5wjvhm81"]
 
 [ext_resource type="PackedScene" uid="uid://cse1wtqs4legn" path="res://levels/world_environment.tscn" id="1_28wqd"]
 [ext_resource type="PackedScene" uid="uid://c3qimjdn87g68" path="res://levels/camera_3d.tscn" id="2_c431w"]
@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" uid="uid://cg71r6xm5itpw" path="res://enemies/defaultEnemy.tscn" id="7_2ugbu"]
 [ext_resource type="PackedScene" uid="uid://bl7alpfbpakx6" path="res://levels/wall.tscn" id="8_fxlig"]
 [ext_resource type="PackedScene" uid="uid://drlhsw2mep2m7" path="res://levels/floor.tscn" id="9_jhpkm"]
-[ext_resource type="FontVariation" path="res://assets/fonts/display_font.tres" id="10_q2kg0"]
 
 [node name="Level5" type="Node3D"]
 
@@ -54,20 +53,6 @@ targetCharacter = NodePath("../../Player")
 [node name="Enemy6" parent="Enemies" instance=ExtResource("7_2ugbu")]
 transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 6.03122, 2.4, -17.307)
 targetCharacter = NodePath("../../Player")
-
-[node name="RichTextLabel" type="RichTextLabel" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 35.0
-offset_top = -127.0
-offset_right = 637.0
-grow_vertical = 0
-theme_override_fonts/normal_font = ExtResource("10_q2kg0")
-theme_override_font_sizes/normal_font_size = 100
-text = "No Man's Land"
-scroll_active = false
-autowrap_mode = 0
 
 [node name="Island4" type="Node3D" parent="."]
 transform = Transform3D(0.25, 0, 0, 0, 0.5, 0, 0, 0, -0.35, -0.299999, 0, -25.2)

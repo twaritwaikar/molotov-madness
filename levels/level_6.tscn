@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://c0qkfixknkdo0"]
+[gd_scene load_steps=10 format=3 uid="uid://c0qkfixknkdo0"]
 
 [ext_resource type="PackedScene" uid="uid://cse1wtqs4legn" path="res://levels/world_environment.tscn" id="1_jrc4k"]
 [ext_resource type="PackedScene" uid="uid://c3qimjdn87g68" path="res://levels/camera_3d.tscn" id="2_e051n"]
@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" uid="uid://cqtl0yyf85es2" path="res://UI/HUD.tscn" id="5_2okk8"]
 [ext_resource type="Script" path="res://levels/enemies.gd" id="6_fo6xq"]
 [ext_resource type="PackedScene" uid="uid://cg71r6xm5itpw" path="res://enemies/defaultEnemy.tscn" id="7_oeoul"]
-[ext_resource type="FontVariation" path="res://assets/fonts/display_font.tres" id="8_q4vkp"]
 [ext_resource type="PackedScene" uid="uid://bl7alpfbpakx6" path="res://levels/wall.tscn" id="9_wpkyh"]
 [ext_resource type="PackedScene" uid="uid://drlhsw2mep2m7" path="res://levels/floor.tscn" id="10_52vso"]
 
@@ -217,17 +216,3 @@ transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 89.491
 
 [node name="Floor4" parent="Architecture" instance=ExtResource("10_52vso")]
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 59.5917, 0, -117.846)
-
-[node name="RichTextLabel" type="RichTextLabel" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 28.0
-offset_top = -116.0
-offset_right = 393.0
-grow_vertical = 0
-theme_override_fonts/normal_font = ExtResource("8_q4vkp")
-theme_override_font_sizes/normal_font_size = 100
-text = "L for ?"
-scroll_active = false
-autowrap_mode = 0

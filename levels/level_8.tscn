@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://2yeray5rv47y"]
+[gd_scene load_steps=10 format=3 uid="uid://2yeray5rv47y"]
 
 [ext_resource type="PackedScene" uid="uid://cse1wtqs4legn" path="res://levels/world_environment.tscn" id="1_exjsf"]
 [ext_resource type="PackedScene" uid="uid://c3qimjdn87g68" path="res://levels/camera_3d.tscn" id="2_yjq5i"]
@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" uid="uid://cqtl0yyf85es2" path="res://UI/HUD.tscn" id="5_bhgi6"]
 [ext_resource type="Script" path="res://levels/enemies.gd" id="6_2qwp7"]
 [ext_resource type="PackedScene" uid="uid://cg71r6xm5itpw" path="res://enemies/defaultEnemy.tscn" id="7_ood66"]
-[ext_resource type="FontVariation" path="res://assets/fonts/display_font.tres" id="8_wynsm"]
 [ext_resource type="PackedScene" uid="uid://bl7alpfbpakx6" path="res://levels/wall.tscn" id="9_lqwc2"]
 [ext_resource type="PackedScene" uid="uid://drlhsw2mep2m7" path="res://levels/floor.tscn" id="10_yqjkc"]
 
@@ -59,20 +58,6 @@ targetCharacter = NodePath("../../Player")
 transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, -27, 2.4, -19.3)
 enemy_type = "crazy"
 targetCharacter = NodePath("../../Player")
-
-[node name="RichTextLabel" type="RichTextLabel" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 35.0
-offset_top = -127.0
-offset_right = 637.0
-grow_vertical = 0
-theme_override_fonts/normal_font = ExtResource("8_wynsm")
-theme_override_font_sizes/normal_font_size = 100
-text = "Unbeatable"
-scroll_active = false
-autowrap_mode = 0
 
 [node name="Wall2" parent="." instance=ExtResource("9_lqwc2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 30)
