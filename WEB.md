@@ -27,7 +27,8 @@ and hosted on Cloudflare Workers Static Assets (Free plan).
 
 ## What changed for the web
 
-Desktop and Android builds keep their Forward+ look. The input changes apply everywhere.
+Desktop and Android builds keep their Forward+ look, apart from the desktop floor light. The
+input changes apply everywhere.
 
 - **Renderer (web).** Compatibility (WebGL 2) instead of Forward+
   (`renderer/rendering_method.web`). It has no SDFGI, SSIL, SSR or volumetric fog, so on that
@@ -40,6 +41,11 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
 - **Neon glow on the floors (web).** In place of the light that global illumination bounces
   from the walls' neon onto the floor on desktop, each wall lays a soft blue glow on the
   floor along its sides (levels/wall.gd, levels/wall_glow.gdshader).
+- **Floor light (desktop).** Since Godot 4.4, SDFGI turns the sky by the environment's sky
+  rotation, which puts a dark part of the nebula above the levels, so on Forward+ the floors
+  went near black until a molotov burned. On Forward+ only, the levels' WorldEnvironment adds
+  a navy light shining straight down, like the camera's light on Android, which brings back
+  the jam build's floor colour (levels/world_environment.gd).
 - **Input (all platforms).** Touch screens get twin sticks: the left one moves, the right one
   aims, and letting go throws. Other devices use keyboard and mouse, or a gamepad whose right
   stick aims and throws the same way. `State.input_mode` tracks the device used last. The
