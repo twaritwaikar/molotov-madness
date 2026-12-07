@@ -23,6 +23,7 @@ config/icon.web="res://assets/icon.png"
 [autoload]
 
 State="*res://singletons/state.gd"
+ShaderWarmUp="*res://singletons/shader_warm_up.gd"
 
 [display]
 
