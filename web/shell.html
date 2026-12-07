@@ -360,6 +360,20 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	// Phones and tablets: the game shows its virtual sticks there.
 	const touch = window.matchMedia('(pointer: coarse)').matches;
 
+	// Godot 4.7's web build turns every 'pointermove' on the window into mouse motion, a
+	// finger's included. A finger moves a pixel or two during a tap, so on a phone each tap
+	// was also mouse motion: the game switched to its keyboard-and-mouse layout and rebuilt
+	// its buttons under the finger, and the tap was lost (no button in the game worked on a
+	// phone). Fingers, and a stylus on a phone or tablet, reach the game through its touch
+	// events, so their pointer moves are kept from it. (A pen on a desktop drawing tablet is
+	// that computer's mouse and still moves it.) This capturing listener runs before Godot's
+	// own one on the window.
+	window.addEventListener('pointermove', function (event) {
+		if (event.pointerType === 'touch' || (touch && event.pointerType === 'pen')) {
+			event.stopImmediatePropagation();
+		}
+	}, true);
+
 	// What the game hears from the page (singletons/state.gd listens once it starts):
 	// - 'safe-area', left, top, right, bottom, page height: the notch and home bar insets in
 	//   CSS px, so the HUD and buttons keep clear of them. Sent again on every resize.
