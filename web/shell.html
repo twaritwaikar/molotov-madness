@@ -167,11 +167,13 @@ h1 {
 #credits {
 	max-width: 36rem;
 	margin: 0.2rem 0 0;
-	font-size: 0.75rem;
-	color: #8f8aa8;
+	font-size: 14px;
+	color: #c9d4f0;
 }
 
 #credits a {
+	/* At least 44 px tall to the touch, without moving the text. */
+	padding: 13px 4px;
 	color: #c9b8ff;
 }
 
@@ -201,6 +203,24 @@ h1 {
 	height: 100%;
 }
 
+@media (pointer: coarse) {
+	#fullscreen {
+		width: 48px;
+		height: 48px;
+		padding: 10px;
+	}
+}
+
+/* Never shown: its padding holds the safe areas (notch, home bar), which the game reads. */
+#safe-area {
+	position: fixed;
+	top: 0;
+	left: 0;
+	visibility: hidden;
+	pointer-events: none;
+	padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
 #rotate {
 	position: fixed;
 	inset: 0;
@@ -224,10 +244,11 @@ h1 {
 
 #rotate p {
 	margin: 0;
+	font-size: 18px;
 }
 
 #rotate .small {
-	font-size: 0.8rem;
+	font-size: 15px;
 	color: #a9a4c4;
 }
 
@@ -287,6 +308,8 @@ $GODOT_HEAD_INCLUDE
 	<p class="small">Tap to continue anyway.</p>
 </div>
 
+<div id="safe-area" aria-hidden="true"></div>
+
 <script src="$GODOT_URL"></script>
 <script>
 const GODOT_CONFIG = $GODOT_CONFIG;
@@ -305,8 +328,47 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	const notice = byId('notice');
 	const fullscreen = byId('fullscreen');
 	const rotate = byId('rotate');
+	const safeArea = byId('safe-area');
 	// Phones and tablets: the game shows its virtual sticks there.
 	const touch = window.matchMedia('(pointer: coarse)').matches;
+
+	// What the game hears from the page (singletons/state.gd listens once it starts):
+	// - 'safe-area', left, top, right, bottom, page height: the notch and home bar insets in
+	//   CSS px, so the HUD and buttons keep clear of them. Sent again on every resize.
+	// - 'pause': the page left full screen (the browser took the Esc key), the tab was hidden
+	//   or the rotate notice came up. The game pauses if a level is running.
+	let gameListener = null;
+	function tellGame(...message) {
+		if (gameListener) {
+			try {
+				gameListener(...message);
+			} catch (err) {
+				console.warn('The game did not take a page message:', err);
+			}
+		}
+	}
+	function sendSafeArea() {
+		const style = getComputedStyle(safeArea);
+		const inset = (side) => parseFloat(style[side]) || 0;
+		tellGame('safe-area', inset('paddingLeft'), inset('paddingTop'), inset('paddingRight'), inset('paddingBottom'), window.innerHeight);
+	}
+	window.molotovPage = {
+		listen(callback) {
+			gameListener = callback;
+			sendSafeArea();
+		},
+	};
+	window.addEventListener('resize', sendSafeArea);
+	window.addEventListener('orientationchange', function () {
+		// Some browsers report the new insets only after the rotation has settled.
+		sendSafeArea();
+		setTimeout(sendSafeArea, 300);
+	});
+	document.addEventListener('visibilitychange', function () {
+		if (document.hidden) {
+			tellGame('pause');
+		}
+	});
 
 	// The logo is a 9 KB copy of the game icon that prepare-web ships next to the page
 	// (web/logo.webp), and the tab icon is web/favicon.png: neither loads the 512 px icon that
@@ -431,8 +493,14 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	function isFullscreen() {
 		return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
 	}
+	let wasFullscreen = false;
 	function updateFullscreen() {
 		fullscreen.hidden = !fullscreenEnabled || isFullscreen() || loader.isConnected;
+		// Esc leaves full screen before the game sees it, so leaving full screen pauses.
+		if (wasFullscreen && !isFullscreen()) {
+			tellGame('pause');
+		}
+		wasFullscreen = isFullscreen();
 	}
 	fullscreen.addEventListener('click', function () {
 		let request = null;
@@ -459,7 +527,11 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	const portrait = window.matchMedia('(orientation: portrait)');
 	let rotateDismissed = false;
 	function updateRotate() {
+		const wasHidden = rotate.hidden;
 		rotate.hidden = !touch || !portrait.matches || rotateDismissed || loader.isConnected;
+		if (wasHidden && !rotate.hidden) {
+			tellGame('pause');
+		}
 	}
 	if (portrait.addEventListener) {
 		portrait.addEventListener('change', updateRotate);
