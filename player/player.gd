@@ -10,6 +10,9 @@ var hold_duration = 0.0 # seconds
 const MAX_HOLD = 1.0 # seconds
 var molotov_scene = preload("res://molotov/molotov.tscn")
 @onready var camera = get_parent().get_node("Camera3D")
+# Where the mouse was last seen: the player faces it every frame, also while walking with
+# the mouse still.
+var mouse_position = null
 
 func _ready():
 	State.player_hit.connect(_get_hit)
@@ -92,7 +95,18 @@ func _physics_process(delta):
 		#print("throw", State.throw_vector ))
 	elif direction and State.input_mode != State.InputMode.KEYBOARD_MOUSE:
 		self.look_at(direction*10 + position)
+	elif State.input_mode == State.InputMode.KEYBOARD_MOUSE and mouse_position != null:
+		_face_mouse()
 	move_and_slide()
+
+# Faces the point of the player's own height plane under the cursor, so that a throw
+# lands on the line from the player to the cursor.
+func _face_mouse():
+	var from = camera.project_ray_origin(mouse_position)
+	var dir = camera.project_ray_normal(mouse_position)
+	var hit = Plane(Vector3.UP, global_position.y).intersects_ray(from, dir)
+	if hit != null and not hit.is_equal_approx(global_position):
+		look_at(Vector3(hit.x, global_position.y, hit.z))
 
 func _input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -102,14 +116,8 @@ func _input(event):
 			end_aiming()
 
 	# Always look towards the mouse
-	if event is InputEventMouseMotion:
-		var from = camera.project_ray_origin(event.position)
-		var to = from + camera.project_ray_normal(event.position) * 100
-		var cursor_position = Plane.PLANE_XZ.intersects_ray(from, to)
-		cursor_position -= Vector3(camera.position.x, 0.0, camera.position.z)
-		if cursor_position:
-			self.look_at(cursor_position)
-			#print(cursor_position)
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		mouse_position = event.position
 
 func _process(delta):
 	footstep_time -= delta
