@@ -369,6 +369,11 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 			tellGame('pause');
 		}
 	});
+	// The window lost focus (another window or app, or the address bar). Godot's web build
+	// only lets go of held keys then: it sends the game no focus-out notification.
+	window.addEventListener('blur', function () {
+		tellGame('pause');
+	});
 
 	// The logo is a 9 KB copy of the game icon that prepare-web ships next to the page
 	// (web/logo.webp), and the tab icon is web/favicon.png: neither loads the 512 px icon that

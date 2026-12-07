@@ -77,8 +77,9 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
   notched phones (read from `env(safe-area-inset-*)` on a hidden element) on start, resize
   and rotation, so the HUD and buttons keep clear of the notch and the home bar; and it
   asks the game to pause when the page leaves full screen (the browser takes Esc for that,
-  so the game never sees the key), when the tab is hidden, and when the turn-your-phone
-  notice comes up. The game also pauses when the window loses focus.
+  so the game never sees the key), when the tab is hidden, when the window loses focus
+  (Godot's web build only lets go of held keys then, and tells the game nothing), and when
+  the turn-your-phone notice comes up.
 - **Export (web).** The Web preset exports the files it lists and what they depend on
   (export filter "resources", formerly "scenes"). Godot does not follow `preload()` in
   scripts, so the list also names the UI scripts, the virtual stick scene and its disc
