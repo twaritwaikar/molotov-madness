@@ -15,12 +15,14 @@ const EnemyArrow = preload("res://UI/enemy_arrow.gd")
 const PauseMenu = preload("res://UI/pause_menu.gd")
 const ResultScreen = preload("res://UI/result_screen.gd")
 const GoalCard = preload("res://UI/goal_card.gd")
+const LevelWarmUp = preload("res://levels/level_warm_up.gd")
 const STICK_SCENE = preload("res://addons/virtual_joystick/virtual_joystick_scene.tscn")
 
 # The gamepad's right stick aims like the touch stick: hold to aim, release to throw.
 const GAMEPAD_AIM_DEADZONE = 0.5
 # The level shows after this many frames, which compile its shaders. On the web build
-# _warm_up_throw() in player/player.gd needs five.
+# _warm_up_throw() in player/player.gd needs five. The first time a level starts in a visit,
+# levels/level_warm_up.gd needs LevelWarmUp.FRAMES.
 const WARM_UP_FRAMES_COMPAT = 6
 const WARM_UP_FRAMES = 2
 # The stick zones leave the top of the screen to the HUD. At rest the sticks show their
@@ -112,8 +114,26 @@ func _start():
 		add_child(_card)
 		_set_sticks_enabled(false)
 		_layout()
-	for i in (WARM_UP_FRAMES_COMPAT if State.is_compat else WARM_UP_FRAMES):
+	# On the web build, the first time a level starts in a visit, its throws, fires and
+	# burning creatures are drawn under the ink too (levels/level_warm_up.gd), and so is the
+	# hit flash.
+	var level: Node = owner if owner != null else get_tree().current_scene
+	var warm_up: LevelWarmUp = null
+	var frames := WARM_UP_FRAMES_COMPAT if State.is_compat else WARM_UP_FRAMES
+	if LevelWarmUp.is_needed(level):
+		if not level.is_node_ready():
+			await level.ready
+		warm_up = LevelWarmUp.new(level)
+		level.add_child(warm_up)
+		frames = LevelWarmUp.FRAMES
+		_flash = 0.35
+		_vignette.modulate.a = _flash
+	for i in frames:
 		await get_tree().process_frame
+	if is_instance_valid(warm_up):
+		warm_up.finish()
+		_flash = 0.0
+		_vignette.modulate.a = 0.0
 	if not is_inside_tree() or State.result_locked:
 		return
 	# (A key can close the card under the ink; then the level just starts.)
