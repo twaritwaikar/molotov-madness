@@ -17,8 +17,9 @@ func _ready():
 
 	$WorldEnvironment.environment.volumetric_fog_enabled = true
 	if State.is_compat:
-		# The Compatibility renderer's glow brightens this sky more than Forward+ does.
-		$WorldEnvironment.environment.background_energy_multiplier = 0.6
+		# The Compatibility renderer's glow takes in much more of the image than Forward+'s:
+		# with as much bloom, it blurred the title into a yellow-white blaze and lit up the sky.
+		$WorldEnvironment.environment.glow_bloom = 0.2
 	_set_fog_density(1.0, 0.0)
 	$MeshInstance2D.hide()
 
