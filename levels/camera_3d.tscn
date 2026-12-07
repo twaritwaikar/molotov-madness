@@ -1,42 +1,7 @@
-[gd_scene load_steps=10 format=3 uid="uid://c3qimjdn87g68"]
+[gd_scene load_steps=3 format=3 uid="uid://c3qimjdn87g68"]
 
 [ext_resource type="Script" path="res://testing/camera.gd" id="1_sc3oh"]
 [ext_resource type="PackedScene" uid="uid://bj68evnhysjuh" path="res://UI/transition.tscn" id="2_hq10q"]
-[ext_resource type="FontVariation" path="res://assets/fonts/display_font.tres" id="3_tbo5t"]
-[ext_resource type="Shader" path="res://misc/fire.gdshader" id="4_0lq5e"]
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_iko4k"]
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_cxxiy"]
-noise = SubResource("FastNoiseLite_iko4k")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_50y3s"]
-render_priority = 0
-shader = ExtResource("4_0lq5e")
-shader_parameter/root_color = Vector4(1, 0.75, 0.3, 1)
-shader_parameter/tip_color = Vector4(1, 0.03, 0.001, 1)
-shader_parameter/fire_alpha = 1.0
-shader_parameter/fire_speed = Vector2(0, 1)
-shader_parameter/fire_aperture = 0.22
-shader_parameter/noise_tex = SubResource("NoiseTexture2D_cxxiy")
-
-[sub_resource type="TextMesh" id="TextMesh_0h8qe"]
-material = SubResource("ShaderMaterial_50y3s")
-text = "AreA 
-CleareD"
-font = ExtResource("3_tbo5t")
-font_size = 128
-pixel_size = 0.003125
-depth = 0.1
-
-[sub_resource type="TextMesh" id="TextMesh_hbcyv"]
-material = SubResource("ShaderMaterial_50y3s")
-text = "YoU
-DieD"
-font = ExtResource("3_tbo5t")
-font_size = 128
-pixel_size = 0.003125
-depth = 0.1
 
 [node name="Camera3D" type="Camera3D"]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 26, 0)
@@ -49,23 +14,36 @@ script = ExtResource("1_sc3oh")
 [node name="AudioListener3D" type="AudioListener3D" parent="."]
 
 [node name="SucessTransition" parent="." instance=ExtResource("2_hq10q")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 100, -0.113)
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 100, 0)
 top_level = true
-
-[node name="MeshInstance3D" parent="SucessTransition" index="0"]
-mesh = SubResource("TextMesh_0h8qe")
+visible = false
 
 [node name="FailureTransition" parent="." instance=ExtResource("2_hq10q")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 100, 0)
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 100, 0)
 top_level = true
+visible = false
+lines = PackedStringArray("YoU", "DieD")
+base_distance = 3.0
+centre_fraction = 0.33
+core_colors = PackedColorArray(1, 0.945098, 0.878431, 1, 1, 0.823529, 0.658824, 1, 1, 0.541176, 0.290196, 1, 1, 0.290196, 0.109804, 1)
+core_offsets = PackedFloat32Array(0, 0.36, 0.7, 1)
+flame_root = Color(1, 0.25, 0.05, 1)
+flame_tip = Color(0.75, 0, 0, 1)
+backdrop_alphas = PackedFloat32Array(0.93, 0.9, 0.6)
 
-[node name="MeshInstance3D" parent="FailureTransition" index="0"]
-mesh = SubResource("TextMesh_hbcyv")
+[node name="EndingTransition" parent="." instance=ExtResource("2_hq10q")]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 100, 0)
+top_level = true
+visible = false
+lines = PackedStringArray("YoU BurneD", "TheM AlL")
+base_distance = 4.0
+centre_fraction = 0.23
+touch_base_distance = 4.3
+touch_centre_fraction = 0.2
+backdrop_alphas = PackedFloat32Array(0.95, 0.93, 0.72)
+backdrop_offsets = PackedFloat32Array(0, 0.52, 0.875)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 light_color = Color(5.53504e-07, 0.169264, 0.277875, 1)
 light_energy = 4.0
 sky_mode = 1
-
-[editable path="SucessTransition"]
-[editable path="FailureTransition"]
