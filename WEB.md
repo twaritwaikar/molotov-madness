@@ -36,10 +36,7 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
   molotov burned), the levels' WorldEnvironment adds a dim ambient light and stronger glow
   (levels/world_environment.gd), the menu fades with depth fog instead of volumetric fog
   and uses less bloom, which blurred its title (MainMenu.gd), and the rotating lights get a
-  larger shadow bias. On touch screens, those
-  four red lights of level 4 cast no shadows: each shadowed light draws the level once more,
-  and without them the level ran about 38 % faster in phone emulation. Their light then
-  sweeps through the walls.
+  larger shadow bias.
 - **Neon glow on the floors (web).** In place of the light that global illumination bounces
   from the walls' neon onto the floor on desktop, each wall lays a soft blue glow on the
   floor along its sides (levels/wall.gd, levels/wall_glow.gdshader).
