@@ -66,6 +66,7 @@ func _build():
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.modulate.a = reveal
+	_root.visible = _picker == null
 	add_child(_root)
 	_row = null
 
@@ -193,6 +194,8 @@ func _open_picker():
 	if _picker != null or _starting:
 		return
 	_nav.active = false
+	# The menu's buttons and hints would show around the picker's panel.
+	_root.visible = false
 	_picker = LevelPicker.new()
 	_picker.picked.connect(_start)
 	_picker.closed.connect(_on_picker_closed)
@@ -201,6 +204,7 @@ func _open_picker():
 
 func _on_picker_closed():
 	_picker = null
+	_root.visible = true
 	_nav.active = true
 
 
