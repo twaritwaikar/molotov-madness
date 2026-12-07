@@ -22,8 +22,9 @@ func _ready():
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_column = UIKit.vbox(0)
 	add_child(_column)
-	_small = UIKit.make_label("", UIKit.plain_font(), 20, UIKit.TEXT_2)
-	UIKit.add_shadow(_small)
+	# White with a dark outline, like the title: it often sits on a wall's neon top.
+	_small = UIKit.make_label("", UIKit.plain_font(), 20, UIKit.TEXT)
+	UIKit.add_outline(_small, 4)
 	_column.add_child(_small)
 	_title = UIKit.make_label("", UIKit.display_font(), 48, UIKit.TEXT)
 	UIKit.add_outline(_title, 7)
