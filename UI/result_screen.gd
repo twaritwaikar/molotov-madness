@@ -33,6 +33,7 @@ const REASONS = {
 
 var kind := Kind.WIN
 var _elapsed := 0.0
+var _last_frame_usec := 0
 var _sounded := false
 var _leaving := false
 var _counting := true
@@ -269,6 +270,13 @@ func _draw_time_bar(bar: Control):
 
 
 func _process(delta):
+	# Godot counts at most 8 physics steps' time (about 0.13 s) for one frame, so long frames
+	# (shader compiles on the web, slow phones) made the screen run late. Count each frame's
+	# real time, up to 0.5 s, so a hidden tab's pause does not count.
+	var now := Time.get_ticks_usec()
+	if _last_frame_usec > 0:
+		delta = clampf((now - _last_frame_usec) / 1000000.0, delta, 0.5)
+	_last_frame_usec = now
 	_elapsed += delta
 	if not _sounded and _elapsed >= WORDS_AT:
 		_sounded = true
