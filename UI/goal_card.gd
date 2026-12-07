@@ -157,18 +157,22 @@ func _controls() -> Control:
 			return _centred_text("Left stick moves · right stick aims · let go to throw · Start pauses", size)
 	# "W A S D move · mouse aims · click to throw · Esc pause", the keys drawn as key caps.
 	# It wraps between its parts when the card is narrow.
+	# The dots sit in the middle of an 18u box, so the gaps either side of them match.
 	var flow := HFlowContainer.new()
 	flow.alignment = FlowContainer.ALIGNMENT_CENTER
-	flow.add_theme_constant_override("h_separation", 10)
+	flow.add_theme_constant_override("h_separation", 4)
 	flow.add_theme_constant_override("v_separation", 6)
 	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for part in [["[W]", "[A]", "[S]", "[D]", "move ·"], ["mouse aims ·"], ["click to throw ·"], ["[Esc]", "pause"]]:
+	for part in [["[W]", "[A]", "[S]", "[D]", "move", "·"], ["mouse aims", "·"], ["click to throw", "·"], ["[Esc]", "pause"]]:
 		var group := UIKit.hbox(4)
 		for item in part:
 			if item.begins_with("["):
 				group.add_child(KeyCap.new(item.substr(1, item.length() - 2), 18, UIKit.TEXT, Color(1, 1, 1, 0.65)))
 			else:
 				var words := UIKit.make_label(item, UIKit.plain_font(), size, UIKit.TEXT_2)
+				if item == "·":
+					words.custom_minimum_size.x = 18
+					words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				group.add_child(words)
 		flow.add_child(group)
 	return flow
