@@ -39,10 +39,22 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
 - **Input (all platforms).** Touch screens get twin sticks: the left one moves, the right one
   aims, and letting go throws. Other devices use keyboard and mouse, or a gamepad whose right
   stick aims and throws the same way. `State.input_mode` tracks the device used last. The
-  menu's start prompt follows it, and so do the hints of levels 1 and 2
-  (UI/control_hint.gd), even mid-level: "WASD? Click!" and "Clickhold" for keyboard and
+  menu's buttons and hints follow it, and so do the titles of levels 1 and 2
+  (UI/level_title.gd), even mid-level: "WASD? Click!" and "Clickhold" for keyboard and
   mouse, "Left thumb? Right thumb!" and "Thumbhold" for touch, "Left stick? Right stick!" and
   "Stickhold" for gamepads.
+- **Interface (all platforms).** The menus, HUD and result screens are built in code from
+  shared pieces in UI/ (ui_kit.gd, game_button.gd, menu_nav.gd). The 2D layer is 648 units
+  tall on every platform now (stretch mode `canvas_items`, aspect `expand`, formerly set for
+  the web only). Buttons react to a finger themselves (`_gui_input`), since
+  `emulate_mouse_from_touch` stays off; the virtual sticks stop reading touches while a
+  panel, the level 1 card or a result screen is up. Progress, the sound setting and the
+  level 1 card are saved in `user://progress.cfg`, which the web build keeps in the
+  browser's IndexedDB; a private window that keeps no files plays on without saving.
+  Scene changes fade through a dark "Loading..." layer (UI/fade_layer.gd) instead of white.
+- **Result words (web).** On the Compatibility renderer the win and lose screens turn the
+  levels' glow down (intensity 1.0, bloom 0.05) while their words show, since the levels'
+  strong glow smeared bright text (testing/camera.gd).
 - **Download (web).** The export plugin in addons/web_export swaps the 4K floor and wall
   textures and the MP3 music for the lean copies in assets/web/. The export uses VRAM
   compression for desktop and mobile, and the single-threaded template needs no cross-origin
@@ -54,7 +66,20 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
   Godot's export links. web/scripts/make-icons.gd remakes both from assets/icon.png with
   Godot. The game starts windowed and fills the browser window. The page itself loads no
   analytics. Cloudflare adds its Web Analytics beacon at the edge, as on
-  every angadkambli.com site.
+  every angadkambli.com site. Its credits are 14 px, each credit link takes a touch 44 px
+  tall, and on touch screens the full-screen button is 48 px.
+- **Page messages (web).** The game listens to the page through `window.molotovPage`
+  (web/shell.html, `State._connect_page()`): the page sends the safe-area insets of
+  notched phones (read from `env(safe-area-inset-*)` on a hidden element) on start, resize
+  and rotation, so the HUD and buttons keep clear of the notch and the home bar; and it
+  asks the game to pause when the page leaves full screen (the browser takes Esc for that,
+  so the game never sees the key), when the tab is hidden, and when the turn-your-phone
+  notice comes up. The game also pauses when the window loses focus.
+- **Export (web).** The Web preset exports the files it lists and what they depend on
+  (export filter "resources", formerly "scenes"). Godot does not follow `preload()` in
+  scripts, so the list also names the UI scripts, the virtual stick scene and its disc
+  texture, which only other scripts load. Add new ones there, or the web build stops with
+  "Preload file ... does not exist".
 - **Resolution (phones and tablets, web).** web/shell.html caps `devicePixelRatio`, by
   which Godot sizes its canvas, at 1.5 on touch screens, whose screens have up to 3 pixels
   per CSS pixel. A phone then fills a quarter of the pixels, and the game and its HUD look
@@ -80,6 +105,10 @@ the web to light the floors, added about 0.2 s to the start):
   does not use.
 - `_warm_up_throw()` in player/player.gd burns an invisible molotov under the floor during
   the level's first five frames, so the throw's shaders compile with the level's.
+- In the same way, the camera draws every layer of the three result screens' words for two
+  frames, tiny and in front of it, when a level starts (`warm_up()` in UI/transition.gd).
+  The level shows only after six frames on the web (UI/HUD.gd), with "Loading..." on
+  screen until then.
 
 **Re-check both after upgrading Godot**, or after adding lightmaps, 2D particles, or particle
 attractors or colliders: the patch matches Godot 4.7.2's shader sources.
