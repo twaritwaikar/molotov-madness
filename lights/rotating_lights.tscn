@@ -1,10 +1,16 @@
-[gd_scene load_steps=2 format=3 uid="uid://b3e0nmxjpemxt"]
+[gd_scene load_steps=4 format=3 uid="uid://b3e0nmxjpemxt"]
 
 [ext_resource type="Script" path="res://lights/rotating_lights.gd" id="1_ly0kp"]
+[ext_resource type="Shader" uid="uid://56413tlo45rp" path="res://lights/searchlight_beam.gdshader" id="2_beam"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_beam"]
+render_priority = 0
+shader = ExtResource("2_beam")
 
 [node name="RotatingLights" type="Node3D"]
 script = ExtResource("1_ly0kp")
 speed = 5
+beam_material = SubResource("ShaderMaterial_beam")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.823394, 0.56747, 0, -0.56747, 0.823394, 0, 0, 0)
