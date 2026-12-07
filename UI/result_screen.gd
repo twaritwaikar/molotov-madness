@@ -325,7 +325,10 @@ func _on_input(event: InputEvent):
 func _is_new_press(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		return event.pressed and not event.echo and not event.keycode in MODIFIERS
-	if event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventScreenTouch:
+	if event is InputEventMouseButton:
+		# Not the wheel.
+		return event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]
+	if event is InputEventJoypadButton or event is InputEventScreenTouch:
 		return event.pressed
 	return false
 
