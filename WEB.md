@@ -144,11 +144,11 @@ attractors or colliders: the patch matches Godot 4.7.2's shader sources.
 | File | Exported | Stored on Cloudflare | Downloaded on a first visit |
 | --- | ---: | ---: | ---: |
 | index.wasm | 39.5 MB | 6.9 MB (brotli) | 6.9 MB |
-| index.pck | 24.6 MB | 7.6 MB (brotli) | 7.6 MB |
+| index.pck | 19.8 MB | 7.7 MB (brotli) | 7.7 MB |
 | index.js | 280 KB | 280 KB | 74 KB (compressed by Cloudflare) |
-| Page, icons, audio worklets | 238 KB | 83 KB | 20 KB |
+| Page, icons, audio worklets, credits | 242 KB | 94 KB | 20 KB |
 | Cloudflare Web Analytics beacon | | | 11 KB |
-| **Total** | 64.6 MB | 14.9 MB | **14.6 MB** |
+| **Total** | 59.8 MB | 15.0 MB | **14.7 MB** |
 
 The page downloads as 7 KB (Cloudflare compresses it), the logo as 9.7 KB and the favicon as
 3.2 KB, each once. Engine files are cached for a year under their build id, so a repeat
@@ -156,8 +156,14 @@ visit only checks the page and icons for changes.
 
 ## Testing
 
-Tested in headless Chrome on Windows, in a desktop window, in phone emulation (touch,
-844 × 390) and with a simulated standard gamepad: loading, menu, start, moving, throwing, the
-move to level 2, each device's level hints, audio, and the hint to turn phones sideways. Not
+Tested in headless Chrome on Windows, in a desktop window (1280 × 720 and 1920 × 1080), in
+phone emulation (touch; 844 × 390 at 3× and 667 × 375 at 2×, with and without a notch) and
+with a simulated standard gamepad: loading, the menu for new and returning players, level 1's
+card, moving, throwing and the aim, the pause menu and every way into it (Esc, P, Start, the
+pause button, the window losing focus, a hidden tab, leaving full screen, a phone turned
+upright, a gamepad disconnecting), the win, lose and ending screens and their inputs, the
+level picker, saved progress and sound after a reload, audio, each device's level hints, and
+the hint to turn phones sideways. A temporary debug autoload, never committed, reached the
+results and the ending quickly. Desktop's Forward+ look was checked in a Godot window. Not
 yet tested on real phones (Safari on iPhone included), in Firefox or Safari, with a real
 gamepad, or on touch laptops.
