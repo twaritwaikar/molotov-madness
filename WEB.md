@@ -70,8 +70,9 @@ input changes apply everywhere.
   compression for desktop and mobile, and the single-threaded template needs no cross-origin
   isolation. Sound effects are now imported as QOA on every platform.
 - **Page (web).** web/shell.html shows loading progress, starts the engine from the Play
-  button (so that click unlocks audio), and has a full-screen button, a hint to turn phones
-  sideways and the credits. Its logo is web/logo.webp (256 px, 9 KB), and the tab icon is
+  button (so that click unlocks audio; 50 ms after it, see "Shader compile stalls"), and
+  has a full-screen button, a hint to turn phones sideways and the credits. Its logo is
+  web/logo.webp (256 px, 9 KB), and the tab icon is
   web/favicon.png (48 px, 3 KB): prepare-web ships them instead of the 167 KB icon that
   Godot's export links. web/scripts/make-icons.gd remakes both from assets/icon.png with
   Godot. The game starts windowed and fills the browser window. The page itself loads no
@@ -129,11 +130,11 @@ interface follow the list):
   the level's own lights alone. All of it is inert: no scripts, sounds, collisions or
   counts. The player and the creatures wait, and oxygen drains only once the level plays.
   A level already warmed in this visit skips it, so "Try again" is as quick as before.
-- singletons/shader_warm_up.gd, an autoload, draws level 1 offscreen while the menu opens on
-  white, with the game paused: without the level's scripts and sounds, five frames with such
-  a molotov burning in it, then five without. The level and the molotov stay loaded, with
+- singletons/shader_warm_up.gd, an autoload, draws level 1 offscreen before the menu shows,
+  with the game paused: without the level's scripts and sounds, five frames with such a
+  molotov burning in it, then five without. The level and the molotov stay loaded, with
   their compiled shaders, so level 1 starts sooner (its throws still warm up as above); the
-  menu's white opening lasts about 2 s longer instead.
+  wait before the menu lasts about 2 s longer instead.
 - In the same way as the throw, the camera draws every layer of the three result screens'
   words for two frames, tiny and in front of it, when a level starts (`warm_up()` in
   UI/transition.gd). The level shows only after six frames on the web (UI/HUD.gd), with
@@ -142,8 +143,22 @@ interface follow the list):
   while the game opens. Made again for each level (meshing the text, making the fire's
   noise, compiling materials that had been freed with the last level), they had made the
   first frame of every level 1.1 to 2.2 s long.
-- While the game opens, "Loading..." shows in ink on the white (UI/fade_layer.gd), from the
-  first frame until the warm-up is over (its `finished` signal).
+- While the game opens, the screen stays dark until the warm-up is over (its `finished`
+  signal). From the game's first frame, the ink covers the menu's white opening, with
+  "Loading..." in cream as between levels (`cover_launch()` in UI/fade_layer.gd). Then the
+  ink lifts over 0.25 s, and the jam's white reveal into the menu plays as before. Before
+  that first frame, the loading page shows the same: after Play it turns the ink's navy,
+  with the game's "Loading..." in the same place and size. That word is web/loading.webp
+  (8 KB), which web/scripts/make-loading.gd draws with Godot's text server in the game's
+  font; a raw export has no such file, and there the page writes the word in cream. The
+  engine starts 50 ms after the click, so that the browser draws that first: from the
+  start until the game's first frame (4.2 to 4.5 s on that laptop) it cannot draw the page
+  again. The start still counts as part of the click, so the menu music plays at once:
+  checked in Chrome with its usual autoplay policy (a scripted click, without the player's,
+  leaves the sound off). Chrome and Firefox let a page play sound once it has had a click,
+  and Safari passes a click on to timers of up to a second set in it. On the web, Godot's
+  boot splash and default clear colour are the ink's navy too (project.godot), though
+  neither shows: the loading page stays up until the game's first frame.
 
 Measured in headless Chrome on that laptop, in a new browser profile each time, at
 1280 × 720 and in phone emulation at 844 × 390: the opening warm-up's long frames add up to

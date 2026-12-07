@@ -116,6 +116,34 @@ h1 {
 	color: #a9a4c4;
 }
 
+/* After Play, until the game's first frame, the page looks like the game's own "Loading..."
+   screen (UI/fade_layer.gd): the ink's navy, and the word as the game draws it, centred in
+   the window, 44 of the game's 648 units tall. The word is web/loading.webp, 4 times that
+   size and 235 px tall (web/scripts/make-loading.gd). Without it, the page writes the word
+   in cream. dvh is the visible height, which the game fills; older browsers use vh. */
+#loader.waiting {
+	padding: 0;
+	background: #060a1c;
+}
+
+#loader.waiting > :not(#status-text):not(#notice) {
+	display: none !important;
+}
+
+#loader.waiting #status-text {
+	margin: 0;
+	font-size: calc(44 * min(100vw / 1152, 100vh / 648));
+	font-size: calc(44 * min(100vw / 1152, 100dvh / 648));
+	font-weight: 700;
+	color: #ffe9b8;
+}
+
+#loading-word {
+	display: block;
+	height: calc(235 / 4 * min(100vw / 1152, 100vh / 648));
+	height: calc(235 / 4 * min(100vw / 1152, 100dvh / 648));
+}
+
 #play {
 	display: none;
 	padding: 0.75rem 2.6rem;
@@ -381,6 +409,13 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 	const logo = byId('logo');
 	logo.addEventListener('error', () => logo.remove());
 	logo.src = 'logo.webp';
+	// The game's "Loading..." (8 KB), shown after Play until the game's first frame. A raw
+	// export has no loading.webp either: there the page writes the word.
+	const loadingWord = new Image();
+	loadingWord.id = 'loading-word';
+	loadingWord.alt = 'Loading...';
+	loadingWord.decoding = 'sync';
+	loadingWord.src = 'loading.webp';
 	byId('controls').textContent = touch
 		? 'Left thumb moves. Right thumb aims: let go to throw. Best in landscape.'
 		: 'Move with WASD or the arrow keys. Aim with the mouse: hold and release the button to throw. Gamepad: left stick moves, right stick aims and throws when released.';
@@ -392,6 +427,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		progress.hidden = true;
 		statusText.textContent = '';
 		play.style.display = 'none';
+		loader.classList.remove('waiting');
 	}
 
 	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
@@ -456,9 +492,12 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 
 	const exe = GODOT_CONFIG['executable'];
 	const pack = GODOT_CONFIG['mainPack'] || `${exe}.pck`;
+	// True once everything is downloaded and compiled. A last progress event can come after
+	// that, and its "Starting..." stayed beside Play.
+	let ready = false;
 	const engine = new Engine(Object.assign({}, GODOT_CONFIG, {
 		'onProgress': function (current, total) {
-			if (current > 0 && total > 0) {
+			if (!ready && current > 0 && total > 0) {
 				const percent = Math.min(100, Math.floor((100 * current) / total));
 				progress.classList.remove('indeterminate');
 				progressFill.style.width = `${percent}%`;
@@ -470,6 +509,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 
 	// Download and compile everything first; the game starts only when the player presses Play.
 	Promise.all([engine.init(exe), engine.preloadFile(pack, pack)]).then(function () {
+		ready = true;
 		progress.hidden = true;
 		statusText.textContent = '';
 		play.style.display = 'inline-block';
@@ -481,13 +521,26 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 			return;
 		}
 		play.disabled = true;
-		// Starting inside the click creates the game's AudioContext during a user gesture,
-		// so browsers let it play (the menu music starts right away).
-		engine.start({ 'args': ['--main-pack', pack] }).then(function () {
-			loader.remove();
-			updateFullscreen();
-			updateRotate();
-		}, fail);
+		// Until the game's first frame, which covers the menu in ink with "Loading..."
+		// (UI/fade_layer.gd), the page shows the same.
+		if (loadingWord.complete && loadingWord.naturalWidth > 0) {
+			statusText.replaceChildren(loadingWord);
+		} else {
+			statusText.textContent = 'Loading...';
+		}
+		loader.classList.add('waiting');
+		// The engine starts 50 ms later, so that the browser draws that first: from the start
+		// until the game's first frame (about 4 s on a laptop) it cannot draw the page again.
+		// The start still counts as part of the click, so the game's AudioContext may play at
+		// once (the menu music starts right away): Chrome and Firefox allow it once the page has
+		// had a click, and Safari passes a click on to timers of up to a second set in it.
+		setTimeout(function () {
+			engine.start({ 'args': ['--main-pack', pack] }).then(function () {
+				loader.remove();
+				updateFullscreen();
+				updateRotate();
+			}, fail);
+		}, 50);
 	});
 
 	// Full screen: the whole page, so the canvas keeps filling the window. Not available on

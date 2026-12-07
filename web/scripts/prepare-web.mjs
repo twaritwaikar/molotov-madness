@@ -22,7 +22,8 @@
 //   index.html; the loading screen (web/shell.html) links to all three.
 // - Links web/favicon.png (48 px, ~3 KB) as the favicon instead of the full 512 px icon that
 //   Godot's export links, and leaves that icon out. The loading screen's logo is web/logo.webp.
-//   web/scripts/make-icons.gd makes both from the game icon.
+//   web/scripts/make-icons.gd makes both from the game icon. After Play, the loading screen
+//   shows web/loading.webp, the game's "Loading..." (web/scripts/make-loading.gd).
 // - Writes precompressed.json for the Worker and _headers for the files served directly.
 // - Fails if any file in dist-web is over 25 MiB or there are more files than the Free plan allows.
 // Compressed outputs are cached in node_modules/.cache/prepare-web, keyed by content hash.
@@ -65,6 +66,7 @@ const EXTRA_FILES = [
   { from: path.join(REPO_DIR, "assets", "fonts", "MetalMania-OFL.txt"), to: "METAL_MANIA_OFL.txt" },
   { from: path.join(WEB_DIR, FAVICON), to: FAVICON },
   { from: path.join(WEB_DIR, "logo.webp"), to: "logo.webp" },
+  { from: path.join(WEB_DIR, "loading.webp"), to: "loading.webp" },
 ];
 // Applies to files served directly from Workers Static Assets (not to src/static.ts).
 // Everything else keeps the default "Cache-Control: public, max-age=0, must-revalidate" + ETag.

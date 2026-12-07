@@ -5,9 +5,10 @@ extends CanvasLayer
 ## that they are on screen) the next scene loads. The new scene calls reveal() once its
 ## first frames, which compile its shaders, are done; the ink then fades out.
 ##
-## When the web build opens, the menu's white opening is on screen while level 1's shaders
-## compile (singletons/shader_warm_up.gd): cover_launch() shows "Loading..." in ink on the
-## white from the first frame, and the menu calls reveal() when the warm-up is over.
+## When the web build opens, level 1's shaders compile before the menu shows
+## (singletons/shader_warm_up.gd): from the first frame, cover_launch() covers the menu's
+## white opening in ink with "Loading...", as between scenes, and the menu calls reveal()
+## when the warm-up is over. The ink lifts, and the white reveal plays.
 
 const UIKit = preload("res://UI/ui_kit.gd")
 
@@ -68,10 +69,13 @@ func change_scene(scene: PackedScene, fade_time := 0.15, before_change := Callab
 	_covered_frames = 0
 
 
-## Shows "Loading..." in ink over the scene, with no ink fill, until reveal().
+## Covers the scene in ink with "Loading...", as between scenes, until reveal().
 func cover_launch():
 	visible = true
-	_label.add_theme_color_override("font_color", UIKit.INK)
+	if _tween:
+		_tween.kill()
+	_rect.modulate.a = 1.0
+	_label.add_theme_color_override("font_color", UIKit.CREAM)
 	_label.modulate.a = 1.0
 	_label.visible = true
 	_covered_frames = 0
