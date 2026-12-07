@@ -79,9 +79,9 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
 The Compatibility renderer compiles shaders the first time it draws with them, and the web
 has no shader cache. On Windows, browsers translate WebGL to Direct3D 11, whose compiler is
 slow on Godot's large shaders. In Chrome on a laptop with Radeon 780M graphics, level 1
-froze for about 25 s and the first throw for about 8 s. Two changes bring that to about
-2.5 s while level 1 starts and about 0.1 s on the first throw (the camera's light, kept on
-the web to light the floors, added about 0.2 s to the start):
+froze for about 25 s and the first throw for about 8 s. Three changes bring that to about
+2.5 s of compiling on the menu's white opening, a pause of about 0.6 s as level 1 starts
+(0.2 to 0.3 s of it compiling) and about 0.1 s on the first throw:
 
 - web/shell.html patches shader sources before they compile. It replaces the default variants
   that Godot compiles for every new material but this game never draws with (all of its draws
@@ -90,8 +90,13 @@ the web to light the floors, added about 0.2 s to the start):
   does not use.
 - `_warm_up_throw()` in player/player.gd burns an invisible molotov under the floor during
   the level's first five frames, so the throw's shaders compile with the level's.
+- singletons/shader_warm_up.gd, an autoload, draws level 1 offscreen while the menu opens on
+  white, with the game paused: without the level's scripts and sounds, five frames with such
+  a molotov burning in it, then five without. The level and the molotov stay loaded, with
+  their compiled shaders, so level 1 starts at once; the menu's white opening lasts about
+  2 s longer instead.
 
-**Re-check both after upgrading Godot**, or after adding lightmaps, 2D particles, or particle
+**Re-check them after upgrading Godot**, or after adding lightmaps, 2D particles, or particle
 attractors or colliders: the patch matches Godot 4.7.2's shader sources.
 
 ## Sizes
