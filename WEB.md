@@ -39,6 +39,9 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
   four red lights of level 4 cast no shadows: each shadowed light draws the level once more,
   and without them the level ran about 38 % faster in phone emulation. Their light then
   sweeps through the walls.
+- **Neon glow on the floors (web).** In place of the light that global illumination bounces
+  from the walls' neon onto the floor on desktop, each wall lays a soft blue glow on the
+  floor along its sides (levels/wall.gd, levels/wall_glow.gdshader).
 - **Input (all platforms).** Touch screens get twin sticks: the left one moves, the right one
   aims, and letting go throws. Other devices use keyboard and mouse, or a gamepad whose right
   stick aims and throws the same way. `State.input_mode` tracks the device used last. The

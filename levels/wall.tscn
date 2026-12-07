@@ -1,8 +1,14 @@
-[gd_scene load_steps=8 format=3 uid="uid://bl7alpfbpakx6"]
+[gd_scene load_steps=11 format=3 uid="uid://bl7alpfbpakx6"]
 
 [ext_resource type="Texture2D" uid="uid://c6r6uiwui0xk6" path="res://TilesCeramicSquareLarge001/TilesCeramicSquareLarge001_REFL_4K.jpg" id="1_0dmv4"]
 [ext_resource type="Texture2D" uid="uid://bbx1fx5eipxdj" path="res://TilesCeramicSquareLarge001/TilesCeramicSquareLarge001_NRM_4K.jpg" id="2_11igw"]
 [ext_resource type="Texture2D" uid="uid://b21lamofgv4pc" path="res://TilesCeramicSquareLarge001/TilesCeramicSquareLarge001_GLOSS_4K.jpg" id="3_d4r6s"]
+[ext_resource type="Script" uid="uid://l3lk38xf1syj" path="res://levels/wall.gd" id="4_wglow"]
+[ext_resource type="Shader" uid="uid://bt51xpwm28muc" path="res://levels/wall_glow.gdshader" id="5_wglow"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wglow"]
+render_priority = 0
+shader = ExtResource("5_wglow")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_qpd54"]
 size = Vector3(60, 2, 10)
@@ -32,6 +38,8 @@ heightmap_texture = ExtResource("1_0dmv4")
 
 [node name="Wall" type="StaticBody3D"]
 disable_mode = 1
+script = ExtResource("4_wglow")
+glow_material = SubResource("ShaderMaterial_wglow")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 2.08165e-12, 5, 2.08165e-12)
