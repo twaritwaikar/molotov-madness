@@ -87,6 +87,7 @@ func _ready():
 	_pause_button.size = Vector2(80, 80)
 	_pause_button.pressed.connect(State.pause_requested.emit)
 	_hud.add_child(_pause_button)
+	arrow.keep_clear = [_plate, _pause_button]
 
 	State.turn_transition_on.connect(_on_result)
 	State.player_hit.connect(_on_hit)

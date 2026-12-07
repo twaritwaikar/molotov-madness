@@ -1,18 +1,23 @@
 extends Control
 
 ## When no creature is on screen, a chevron at the screen's edge points to the nearest one.
-## It stays clear of the HUD plate and the corner buttons.
+## It stays below the HUD plate and the pause button, at least 8u clear of them.
 
 const UIKit = preload("res://UI/ui_kit.gd")
 
 const SIZE = 28.0
 const INSET = 40.0
-# The top band where the plate and the corner buttons are.
-const TOP_BAND = 110.0
+const OUTLINE = 3.0
+# The gap between the arrow, outline included, and the controls in `keep_clear`. The 1u
+# more covers the outline's smoothed edge.
+const CLEARANCE = 8.0 + 1.0
 
 var enemies: Node
 var player: Node3D
 var camera: Camera3D
+## The controls at the top of the screen (the plate and the pause button). Across the whole
+## width, the arrow stays below the lowest of them that shows.
+var keep_clear: Array = []
 var _position := Vector2.ZERO
 var _direction := Vector2.ZERO
 var _shown := false
@@ -67,22 +72,36 @@ func _update() -> bool:
 		t = minf(t, (inner.position.y - from.y) / _direction.y)
 	_position = from + _direction * maxf(t, 0.0)
 	_position.x = clampf(_position.x, inner.position.x, inner.end.x)
-	_position.y = clampf(_position.y, maxf(inner.position.y, UIKit.top_margin(14.0) + TOP_BAND - INSET), inner.end.y)
+	_position.y = clampf(_position.y, inner.position.y, inner.end.y)
+	var band_end := 0.0
+	for control in keep_clear:
+		if is_instance_valid(control) and control.is_visible_in_tree():
+			var rect: Rect2 = control.get_global_rect()
+			band_end = maxf(band_end, rect.end.y - get_global_rect().position.y)
+	var top := INF
+	for point in _points():
+		top = minf(top, point.y)
+	_position.y += maxf(band_end + CLEARANCE + OUTLINE * 0.5 - top, 0.0)
 	return true
 
 
-func _draw():
-	if not _shown:
-		return
+## The chevron's corners: its tip, a wing, the notch and the other wing.
+func _points() -> PackedVector2Array:
 	var d := _direction
 	var side := Vector2(-d.y, d.x)
 	var half := SIZE * 0.5
-	var points := PackedVector2Array([
+	return PackedVector2Array([
 		_position + d * half,
 		_position - d * half + side * half,
 		_position - d * half * 0.2,
 		_position - d * half - side * half,
 	])
+
+
+func _draw():
+	if not _shown:
+		return
+	var points := _points()
 	draw_colored_polygon(points, UIKit.FOCUS)
 	points.append(points[0])
-	draw_polyline(points, UIKit.INK, 3.0, true)
+	draw_polyline(points, UIKit.INK, OUTLINE, true)
