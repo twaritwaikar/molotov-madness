@@ -49,6 +49,19 @@ const LICKS_PRIORITY = 127
 @export var backdrop_alphas := PackedFloat32Array([0.93, 0.90, 0.52])
 @export var backdrop_offsets := PackedFloat32Array([0.0, 0.31, 0.625])
 
+# Bezier curves are cut into steps this long, in pixels of the font size above. The engine's
+# 0.5 is far finer than the words are drawn, and meshing them took most of a level's start
+# on the web build.
+const CURVE_STEP = 2.0
+
+# Made once and shared by every level's words: the lines' meshes, the fire's noise, and one
+# set of materials for each look. In the web build, making them again for each level cost
+# about half a second at its start, and materials that stay alive keep their compiled
+# shaders (singletons/shader_warm_up.gd draws the words while the game opens).
+static var _meshes := {}
+static var _noise: NoiseTexture2D
+static var _material_sets := {}
+
 var _line_meshes: Array[TextMesh] = []
 var _letters: Node3D
 var _backdrop: MeshInstance3D
@@ -63,10 +76,51 @@ func _ready():
 
 
 func _build():
-	var noise := NoiseTexture2D.new()
-	noise.noise = FastNoiseLite.new()
-	var flames := _fire_material(noise, flame_root, flame_tip, 1.0, 0.12, FLAMES_PRIORITY)
-	var licks := _fire_material(noise, lick_root, lick_tip, 0.35, 0.22, LICKS_PRIORITY)
+	var materials := _materials()
+	_letters = Node3D.new()
+	add_child(_letters)
+	for i in lines.size():
+		var mesh := _line_mesh(lines[i])
+		_line_meshes.append(mesh)
+		var y := (lines.size() - 1) * LINE_GAP * 0.5 - i * LINE_GAP
+		_add_layer(mesh, materials.flames, Vector3(0, y + 0.035, FLAMES_OFFSET), Vector3(1.03, 1.2, 1))
+		_add_layer(mesh, materials.core, Vector3(0, y, 0), Vector3.ONE)
+		_add_layer(mesh, materials.licks, Vector3(0, y, LICKS_OFFSET), Vector3.ONE)
+
+	_backdrop_material = materials.backdrop
+	_backdrop_material.albedo_color = Color(1, 1, 1, 0)
+	_backdrop = MeshInstance3D.new()
+	_backdrop.mesh = QuadMesh.new()
+	_backdrop.material_override = _backdrop_material
+	_backdrop.position.z = BACKDROP_OFFSET
+	_backdrop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_backdrop)
+
+
+func _line_mesh(text: String) -> TextMesh:
+	if not _meshes.has(text):
+		var mesh := TextMesh.new()
+		mesh.text = text
+		mesh.font = FONT
+		mesh.font_size = FONT_SIZE
+		mesh.pixel_size = PIXEL_SIZE
+		mesh.curve_step = CURVE_STEP
+		mesh.depth = 0.0
+		_meshes[text] = mesh
+	return _meshes[text]
+
+
+## The materials for this node's look: flames, licks, core and backdrop. Only one of a
+## level's words shows at a time, so words with the same look can share the backdrop, whose
+## opacity changes as the camera climbs.
+func _materials() -> Dictionary:
+	var look := var_to_str([core_colors, core_offsets, flame_root, flame_tip, lick_root, lick_tip, backdrop_alphas, backdrop_offsets])
+	if _material_sets.has(look):
+		return _material_sets[look]
+	if _noise == null:
+		_noise = NoiseTexture2D.new()
+		_noise.noise = FastNoiseLite.new()
+
 	var core := StandardMaterial3D.new()
 	core.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	core.disable_fog = true
@@ -81,26 +135,11 @@ func _build():
 	core_texture.fill_to = Vector2(0, 1)
 	core.albedo_texture = core_texture
 
-	_letters = Node3D.new()
-	add_child(_letters)
-	for i in lines.size():
-		var mesh := TextMesh.new()
-		mesh.text = lines[i]
-		mesh.font = FONT
-		mesh.font_size = FONT_SIZE
-		mesh.pixel_size = PIXEL_SIZE
-		mesh.depth = 0.0
-		_line_meshes.append(mesh)
-		var y := (lines.size() - 1) * LINE_GAP * 0.5 - i * LINE_GAP
-		_add_layer(mesh, flames, Vector3(0, y + 0.035, FLAMES_OFFSET), Vector3(1.03, 1.2, 1))
-		_add_layer(mesh, core, Vector3(0, y, 0), Vector3.ONE)
-		_add_layer(mesh, licks, Vector3(0, y, LICKS_OFFSET), Vector3.ONE)
-
-	_backdrop_material = StandardMaterial3D.new()
-	_backdrop_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_backdrop_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_backdrop_material.disable_fog = true
-	_backdrop_material.render_priority = BACKDROP_PRIORITY
+	var backdrop := StandardMaterial3D.new()
+	backdrop.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	backdrop.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	backdrop.disable_fog = true
+	backdrop.render_priority = BACKDROP_PRIORITY
 	var smoke := Gradient.new()
 	smoke.offsets = backdrop_offsets
 	var colors := PackedColorArray()
@@ -114,14 +153,16 @@ func _build():
 	smoke_texture.fill_to = Vector2(1.0, 0.5)
 	smoke_texture.width = 256
 	smoke_texture.height = 256
-	_backdrop_material.albedo_texture = smoke_texture
-	_backdrop_material.albedo_color = Color(1, 1, 1, 0)
-	_backdrop = MeshInstance3D.new()
-	_backdrop.mesh = QuadMesh.new()
-	_backdrop.material_override = _backdrop_material
-	_backdrop.position.z = BACKDROP_OFFSET
-	_backdrop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_backdrop)
+	backdrop.albedo_texture = smoke_texture
+
+	var materials := {
+		"flames": _fire_material(_noise, flame_root, flame_tip, 1.0, 0.12, FLAMES_PRIORITY),
+		"licks": _fire_material(_noise, lick_root, lick_tip, 0.35, 0.22, LICKS_PRIORITY),
+		"core": core,
+		"backdrop": backdrop,
+	}
+	_material_sets[look] = materials
+	return materials
 
 
 func _fire_material(noise: Texture2D, root: Color, tip: Color, alpha: float, aperture: float, priority: int) -> ShaderMaterial:

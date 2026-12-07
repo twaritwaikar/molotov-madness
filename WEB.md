@@ -100,7 +100,8 @@ has no shader cache. On Windows, browsers translate WebGL to Direct3D 11, whose 
 slow on Godot's large shaders. In Chrome on a laptop with Radeon 780M graphics, level 1
 froze for about 25 s and the first throw for about 8 s. These changes bring that to about
 2.5 s of compiling on the menu's white opening, a pause of about 0.6 s as level 1 starts
-(0.2 to 0.3 s of it compiling) and about 0.1 s on the first throw:
+(0.2 to 0.3 s of it compiling) and about 0.1 s on the first throw (measurements with the
+new interface follow the list):
 
 - web/shell.html patches shader sources before they compile. It replaces the default variants
   that Godot compiles for every new material but this game never draws with (all of its draws
@@ -117,7 +118,22 @@ froze for about 25 s and the first throw for about 8 s. These changes bring that
 - In the same way as the throw, the camera draws every layer of the three result screens'
   words for two frames, tiny and in front of it, when a level starts (`warm_up()` in
   UI/transition.gd). The level shows only after six frames on the web (UI/HUD.gd), with
-  "Loading..." on screen until then.
+  "Loading..." on screen until then. The words' meshes, noise and materials are made once
+  and shared by every level, and shader_warm_up.gd draws them too, so their shaders compile
+  while the game opens. Made again for each level (meshing the text, making the fire's
+  noise, compiling materials that had been freed with the last level), they had made the
+  first frame of every level 1.1 to 2.2 s long.
+- While the game opens, "Loading..." shows in ink on the white (UI/fade_layer.gd), from the
+  first frame until the warm-up is over (its `finished` signal).
+
+Measured in headless Chrome on that laptop, with the interface of round 2: the warm-up's
+long frames add up to about 3.5 s (the longest 2.1 to 2.2 s); level 1 then starts with a
+0.56 to 0.63 s frame, under "Loading...". Two shadow programs still compile when level 1's
+card closes (a 0.13 s frame) and one when the first molotov lands by a wall (0.12 s); the
+interface's own 2D programs link in under 1 ms. The words show with a frame of 78 to 94 ms.
+Playing through, each of levels 2 to 8 starts with a longest frame of 0.07 to 0.24 s, but
+level 4 takes 0.82 s and stalls twice more in its first 1.3 s (0.50 and 0.81 s), and level
+8's first throws stall for 0.5 to 0.7 s: only level 1 is warmed up.
 
 **Re-check them after upgrading Godot**, or after adding lightmaps, 2D particles, or particle
 attractors or colliders: the patch matches Godot 4.7.2's shader sources.

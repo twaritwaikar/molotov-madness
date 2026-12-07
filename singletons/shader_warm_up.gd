@@ -9,7 +9,8 @@ extends Node
 const LEVEL := "res://levels/level_1.tscn"
 const MOLOTOV := "res://molotov/molotov.tscn"
 # The only scripts kept: they change how the level looks on that renderer, and nothing else.
-const KEPT_SCRIPTS := ["res://levels/world_environment.gd", "res://levels/wall.gd"]
+# UI/transition.gd builds the result screens' words, which are drawn below.
+const KEPT_SCRIPTS := ["res://levels/world_environment.gd", "res://levels/wall.gd", "res://UI/transition.gd"]
 # Offscreen frames drawn with the molotov, as in the level's first frames, then without it.
 const FRAMES := 5
 
@@ -51,6 +52,14 @@ func _ready():
 	var molotov := _burning_molotov(player.position if player else Vector3.ZERO)
 	viewport.add_child(molotov)
 	add_child(viewport)
+	# The result screens' words, tiny in front of the camera for two frames, as each level
+	# does at its start (testing/camera.gd): their meshes and materials are shared by every
+	# level, so they are made and compiled here, once.
+	var camera := level.get_node_or_null("Camera3D") as Camera3D
+	if camera != null:
+		for words in camera.get_children():
+			if words.has_method("warm_up"):
+				words.warm_up(camera)
 	# Lights select different shaders: with the molotov's, then with the level's alone.
 	for i in FRAMES:
 		await get_tree().process_frame

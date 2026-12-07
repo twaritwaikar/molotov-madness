@@ -101,16 +101,21 @@ func _ready():
 ## Shows the level once its first frames, which compile its shaders, are drawn. Level 1
 ## first shows its card to new players.
 func _start():
+	# The card is made at once, so that it is first drawn under the loading ink, with the
+	# level's first frames, and does not stall when the ink lifts.
+	var show_card := State.current_level == 0 and not State.seen_goal_card
+	if show_card:
+		_card = GoalCard.new()
+		_card.closed.connect(_on_card_closed)
+		add_child(_card)
+		_set_sticks_enabled(false)
 	for i in (WARM_UP_FRAMES_COMPAT if State.is_compat else WARM_UP_FRAMES):
 		await get_tree().process_frame
 	if not is_inside_tree() or State.result_locked:
 		return
-	if State.current_level == 0 and not State.seen_goal_card:
-		_card = GoalCard.new()
-		_card.closed.connect(_on_card_closed)
-		add_child(_card)
+	# (A key can close the card under the ink; then the level just starts.)
+	if _card != null:
 		get_tree().paused = true
-		_set_sticks_enabled(false)
 	else:
 		State.playing = true
 	State.fader.reveal()
