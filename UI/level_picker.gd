@@ -13,6 +13,8 @@ signal picked(index: int)
 signal closed
 
 const TILE_SIZE = Vector2(176, 116)
+# On touch the titles are 22u, and level 1's takes two lines: its tile needs 8u more.
+const TOUCH_TILE_EXTRA = 8.0
 const TILE_GAP = 14
 
 var _nav: MenuNav
@@ -88,7 +90,7 @@ func _build():
 
 
 func _make_tile(index: int) -> GameButton:
-	var tile := GameButton.new("", TILE_SIZE.y)
+	var tile := GameButton.new("", TILE_SIZE.y + (TOUCH_TILE_EXTRA if State.is_touch_mode() else 0.0))
 	tile.min_width = TILE_SIZE.x
 	tile.padding = 6.0
 	var open := index < State.unlocked or State.finished
@@ -98,7 +100,7 @@ func _make_tile(index: int) -> GameButton:
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var items: Array[Control] = [number]
 	if open:
-		var name_label := UIKit.make_label(title, UIKit.plain_font(), 20, UIKit.TEXT_2)
+		var name_label := UIKit.make_label(title, UIKit.plain_font(), UIKit.plain_size(20), UIKit.TEXT_2)
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_label.add_theme_constant_override("line_spacing", -4)
 		items.append(name_label)

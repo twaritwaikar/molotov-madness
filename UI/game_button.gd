@@ -83,10 +83,10 @@ func get_text() -> String:
 	return _label.text if _label else ""
 
 
-## A small second label beside the main one, in the plain font ("Level 4").
+## A small second label beside the main one, in the plain font ("Level 4"): 20u, 22u on touch.
 func set_sub_text(text: String):
 	if _sub_label == null:
-		_sub_label = UIKit.make_label("", UIKit.plain_font(), 20, UIKit.TEXT_2)
+		_sub_label = UIKit.make_label("", UIKit.plain_font(), UIKit.plain_size(20), UIKit.TEXT_2)
 		_sub_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_content.add_child(_sub_label)
 	_sub_label.text = text
