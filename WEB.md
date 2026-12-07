@@ -55,6 +55,14 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
   Godot. The game starts windowed and fills the browser window. The page itself loads no
   analytics. Cloudflare adds its Web Analytics beacon at the edge, as on
   every angadkambli.com site.
+- **Resolution (phones and tablets, web).** web/shell.html caps `devicePixelRatio`, by
+  which Godot sizes its canvas, at 1.5 on touch screens, whose screens have up to 3 pixels
+  per CSS pixel. A phone then fills a quarter of the pixels, and the game and its HUD look
+  slightly softer. In phone emulation (844 × 390 at 3×), uncapped frame rates rose by about
+  40 % in levels 1 and 7, 50 % in level 4, 60 % while a molotov burns, and doubled in the
+  menu. Godot's own 3D resolution scaling would have kept the HUD sharp, but on the
+  Compatibility renderer it cut the frame rate about sevenfold in Chrome on Windows, at any
+  scale below 1.
 
 ## Shader compile stalls
 

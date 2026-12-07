@@ -373,6 +373,19 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		return shaderSource.call(this, shader, source);
 	};
 
+	// Phones and tablets: the game draws at most 1.5 pixels per CSS pixel. Their screens have
+	// up to 3, four times as many pixels to fill for little visible gain. Godot sizes its
+	// canvas by devicePixelRatio. (Its own 3D resolution scaling, which would keep the HUD at
+	// full resolution, slowed the Compatibility renderer down several times instead.)
+	const MAX_PIXEL_RATIO = 1.5;
+	if (touch && window.devicePixelRatio > MAX_PIXEL_RATIO) {
+		try {
+			Object.defineProperty(window, 'devicePixelRatio', { get: () => MAX_PIXEL_RATIO, configurable: true });
+		} catch (err) {
+			console.warn('Could not cap the pixel ratio:', err);
+		}
+	}
+
 	const exe = GODOT_CONFIG['executable'];
 	const pack = GODOT_CONFIG['mainPack'] || `${exe}.pck`;
 	const engine = new Engine(Object.assign({}, GODOT_CONFIG, {
