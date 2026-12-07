@@ -109,6 +109,7 @@ func _start():
 		_card.closed.connect(_on_card_closed)
 		add_child(_card)
 		_set_sticks_enabled(false)
+		_layout()
 	for i in (WARM_UP_FRAMES_COMPAT if State.is_compat else WARM_UP_FRAMES):
 		await get_tree().process_frame
 	if not is_inside_tree() or State.result_locked:
@@ -126,6 +127,7 @@ func _on_card_closed():
 	get_tree().paused = false
 	State.playing = true
 	_set_sticks_enabled(true)
+	_layout()
 
 
 func _make_vignette() -> TextureRect:
@@ -181,6 +183,8 @@ func _layout():
 	_plate.position = Vector2(round((screen.x - HudPlate.WIDTH) * 0.5), UIKit.top_margin(14.0))
 	_pause_button.position = Vector2(UIKit.left_margin(22.0), UIKit.top_margin(14.0))
 	_pause_button.visible = touch and not State.result_locked
+	# On touch the title sits at the bottom centre, where level 1's card covers half of it.
+	_title.visible = not (touch and _card != null)
 	for stick in [_move_stick, _throw_stick]:
 		if stick != null:
 			stick.visible = touch
