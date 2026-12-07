@@ -285,7 +285,7 @@ $GODOT_HEAD_INCLUDE
 	<img id="logo" alt="">
 	<h1>Molotov Madness</h1>
 	<div id="progress" class="indeterminate"><div id="progress-fill"></div></div>
-	<p id="status-text">Loading…</p>
+	<p id="status-text">Loading...</p>
 	<button id="play" type="button">Play</button>
 	<p id="notice" role="alert"></p>
 	<p id="controls"></p>
@@ -463,7 +463,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 				progress.classList.remove('indeterminate');
 				progressFill.style.width = `${percent}%`;
 				// After the download the browser still compiles the engine for a few seconds.
-				statusText.textContent = percent < 100 ? `Loading… ${percent}%` : 'Starting…';
+				statusText.textContent = percent < 100 ? `Loading... ${percent}%` : 'Starting...';
 			}
 		},
 	}));
