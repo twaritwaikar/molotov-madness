@@ -7,6 +7,8 @@ extends CanvasLayer
 ## - After the ending: "Levels" and "New game".
 ## "New game" starts level 1 and keeps every level open, so it asks nothing. Sound can be
 ## turned off at the bottom left, or with the speaker button at the top left on touch.
+## Enter and gamepad A pick the selected button; gamepad Start picks the first one (Play,
+## Continue, or Levels after the ending) wherever the selection is.
 
 const UIKit = preload("res://UI/ui_kit.gd")
 const GameButton = preload("res://UI/game_button.gd")
@@ -36,6 +38,7 @@ var reveal := 1.0:
 func _ready():
 	layer = 2
 	_nav = MenuNav.new()
+	_nav.pick_with_start = false
 	add_child(_nav)
 	State.input_mode_changed.connect(_build)
 	State.safe_area_changed.connect(_build)
@@ -176,6 +179,14 @@ func _update_sound_button():
 func _toggle_sound():
 	State.set_sound(not State.sound_on)
 	_update_sound_button()
+
+
+func _input(event: InputEvent):
+	var start: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START
+	if not start or _picker != null or _starting or not _nav.is_armed() or _row_buttons.is_empty():
+		return
+	get_viewport().set_input_as_handled()
+	_row_buttons[0].activate()
 
 
 func _on_catcher_input(event: InputEvent):

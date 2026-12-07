@@ -57,9 +57,14 @@ func _on_hovered(button: GameButton):
 		select(button)
 
 
+## True when the menu takes input: it is active and was not opened on this frame or the last
+## (input on the frames the menu opened belongs to whatever opened it).
+func is_armed() -> bool:
+	return active and Engine.get_process_frames() > _armed_frame + 1
+
+
 func _process(_delta):
-	# Input on the frames the menu opened belongs to whatever opened it.
-	if not active or Engine.get_process_frames() <= _armed_frame + 1:
+	if not is_armed():
 		return
 	var parent := get_parent()
 	if parent is CanvasItem and not parent.is_visible_in_tree():
