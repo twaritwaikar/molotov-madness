@@ -43,6 +43,7 @@ var _hint: Label
 var _prompt: Label
 var _nav: MenuNav
 var _buttons: Array = []
+# The side the left stick leans past 0.5 (-1, 0 or 1), tracked from the moment the screen opens.
 var _stick_direction := 0
 var _background_down := false
 
@@ -55,6 +56,11 @@ func _ready():
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_counting = kind != Kind.ENDING
+	# A stick held through the death is not a new tilt.
+	for device in Input.get_connected_joypads():
+		var value := Input.get_joy_axis(device, JOY_AXIS_LEFT_X)
+		if absf(value) > 0.5:
+			_stick_direction = 1 if value > 0.0 else -1
 	_build()
 	_root.visible = false
 	_root.modulate.a = 0.0
@@ -96,13 +102,15 @@ func _build():
 			_build_ending()
 	if not _buttons.is_empty():
 		_nav = MenuNav.new()
-		if kind == Kind.LOSE:
-			# Keys and gamepad buttons are read in _on_input; the menu only tracks the selection.
-			_nav.process_mode = Node.PROCESS_MODE_DISABLED
-		else:
+		if kind != Kind.LOSE:
 			_nav.active = _elapsed >= ENDING_INPUT_AT
 		_nav.cancelled.connect(_go_to_menu)
 		add_child(_nav)
+		if kind == Kind.LOSE:
+			# Keys and gamepad buttons are read in _on_input; the menu only tracks the selection
+			# (and the mouse's hover). Set after add_child: MenuNav's _ready() makes it always
+			# process, and its own ui_left and ui_right, which A and D are in, moved the focus.
+			_nav.process_mode = Node.PROCESS_MODE_DISABLED
 		_nav.set_buttons(_buttons, _buttons[mini(selected, _buttons.size() - 1)])
 	if _time_bar:
 		_time_bar.visible = _counting
@@ -179,8 +187,8 @@ func _lose_hint() -> String:
 		State.InputMode.TOUCH:
 			return "Tap anywhere to try again"
 		State.InputMode.GAMEPAD:
-			return "Any button tries again. B goes to the menu." if _counting else "Any button picks. B goes to the menu."
-	return "Any key tries again. It starts by itself in 3 seconds." if _counting else "Any key picks. Esc goes to the menu."
+			return "Any button tries again. B goes to the menu." if _counting else "A picks. B goes to the menu."
+	return "Any key tries again. It starts by itself in 3 seconds." if _counting else "Enter picks. Esc goes to the menu."
 
 
 func _build_ending():
@@ -300,6 +308,7 @@ func _process(delta):
 
 ## Every input event, before anything else sees it (State's window_input).
 func _on_input(event: InputEvent):
+	var tilt := _stick_tilt(event)
 	if _leaving or _elapsed < SHOW_AT:
 		return
 	match kind:
@@ -307,7 +316,10 @@ func _on_input(event: InputEvent):
 			if _is_new_press(event):
 				_next_level()
 		Kind.LOSE:
-			_lose_input(event)
+			if tilt != 0:
+				_move_focus(tilt)
+			else:
+				_lose_input(event)
 
 
 func _is_new_press(event: InputEvent) -> bool:
@@ -318,29 +330,39 @@ func _is_new_press(event: InputEvent) -> bool:
 	return false
 
 
+## A new tilt of the left stick past 0.5 (-1 or 1), or 0. A tilt counts only once the stick
+## has been back inside 0.5 since the last one, or since the screen opened.
+func _stick_tilt(event: InputEvent) -> int:
+	if not (event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_X):
+		return 0
+	var side := 0
+	if absf(event.axis_value) > 0.5:
+		side = 1 if event.axis_value > 0.0 else -1
+	var tilt := side if _stick_direction == 0 else 0
+	_stick_direction = side
+	return tilt
+
+
+## Keys and gamepad buttons on the lose screen. Until the player moves the focus, any of them
+## tries again; after that only Enter, Space and gamepad A pick. The left and right arrow
+## keys, Tab and the d-pad move the focus, not A and D, which players still steering press.
 func _lose_input(event: InputEvent):
-	if event is InputEventJoypadMotion:
-		if event.axis != JOY_AXIS_LEFT_X:
-			return
-		var direction := 0
-		if absf(event.axis_value) > 0.5:
-			direction = signi(int(signf(event.axis_value)))
-		if direction != 0 and direction != _stick_direction:
-			_move_focus(direction)
-		_stick_direction = direction
-		return
 	# Clicks and taps go to the buttons and the background (_on_background_input).
 	if not (event is InputEventKey or event is InputEventJoypadButton) or not _is_new_press(event):
 		return
+	if _nav == null or _nav.selected == null:
+		return
+	var key: Key = event.keycode if event is InputEventKey else KEY_NONE
+	var button: JoyButton = event.button_index if event is InputEventJoypadButton else JOY_BUTTON_INVALID
 	if event.is_action_pressed("ui_cancel"):
 		_go_to_menu()
-	elif event.is_action_pressed("ui_left"):
+	elif key == KEY_LEFT or button == JOY_BUTTON_DPAD_LEFT:
 		_move_focus(-1)
-	elif event.is_action_pressed("ui_right"):
+	elif key == KEY_RIGHT or button == JOY_BUTTON_DPAD_RIGHT:
 		_move_focus(1)
-	elif event is InputEventKey and event.keycode == KEY_TAB:
+	elif key == KEY_TAB:
 		_move_focus(1 if _nav.selected == _buttons[0] else -1)
-	elif _nav and _nav.selected:
+	elif _counting or key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] or button == JOY_BUTTON_A:
 		_nav.selected.activate()
 
 
