@@ -154,28 +154,30 @@ func _controls() -> Control:
 		State.InputMode.TOUCH:
 			return _centred_text("Left thumb moves · right thumb aims · let go to throw", size)
 		State.InputMode.GAMEPAD:
-			return _centred_text("Left stick moves · right stick aims · let go to throw · Start pauses", size)
-	# "W A S D move · mouse aims · click to throw · Esc pause", the keys drawn as key caps.
-	# It wraps between its parts when the card is narrow.
-	# The dots sit in the middle of an 18u box, so the gaps either side of them match.
-	var flow := HFlowContainer.new()
-	flow.alignment = FlowContainer.ALIGNMENT_CENTER
-	flow.add_theme_constant_override("h_separation", 4)
-	flow.add_theme_constant_override("v_separation", 6)
-	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for part in [["[W]", "[A]", "[S]", "[D]", "move", "·"], ["mouse aims", "·"], ["click to throw", "·"], ["[Esc]", "pause"]]:
-		var group := UIKit.hbox(4)
-		for item in part:
+			return _lines([["Left stick moves", "·", "right stick aims", "·", "let go to throw"], ["Start pauses"]], size)
+	# The keys are drawn as key caps.
+	return _lines([["[W]", "[A]", "[S]", "[D]", "move", "·", "mouse aims", "·", "click to throw"], ["[Esc]", "pause"]], size)
+
+
+## Fixed lines of words and key caps ("[Esc]"), each centred, which never wrap: the card
+## grows instead. The dots sit in the middle of an 18u box, so the gaps either side of them
+## match.
+func _lines(lines: Array, size: int) -> Control:
+	var column := UIKit.vbox(6)
+	for line in lines:
+		var row := UIKit.hbox(4)
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		for item in line:
 			if item.begins_with("["):
-				group.add_child(KeyCap.new(item.substr(1, item.length() - 2), 18, UIKit.TEXT, Color(1, 1, 1, 0.65)))
+				row.add_child(KeyCap.new(item.substr(1, item.length() - 2), 18, UIKit.TEXT, Color(1, 1, 1, 0.65)))
 			else:
 				var words := UIKit.make_label(item, UIKit.plain_font(), size, UIKit.TEXT_2)
 				if item == "·":
 					words.custom_minimum_size.x = 18
 					words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				group.add_child(words)
-		flow.add_child(group)
-	return flow
+				row.add_child(words)
+		column.add_child(row)
+	return column
 
 
 func _centred_text(text: String, size: int) -> Label:
