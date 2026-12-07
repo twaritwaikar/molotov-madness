@@ -133,8 +133,11 @@ interface follow the list):
 - singletons/shader_warm_up.gd, an autoload, draws level 1 offscreen before the menu shows,
   with the game paused: without the level's scripts and sounds, five frames with such a
   molotov burning in it, then five without. The level and the molotov stay loaded, with
-  their compiled shaders, so level 1 starts sooner (its throws still warm up as above); the
-  wait before the menu lasts about 2 s longer instead.
+  their compiled shaders. As the levels share most of their shaders, the first level played
+  in a visit, whichever it is, then waits 2.3 to 2.5 s less under its "Loading..." (its
+  throws still warm up as above), and the wait before the menu is 2.3 to 2.4 s longer.
+  Measured without level 1 in this warm-up (only the result words), the throws stayed as
+  smooth: the time only moves from the menu's wait to the first level's.
 - In the same way as the throw, the camera draws every layer of the three result screens'
   words for two frames, tiny and in front of it, when a level starts (`warm_up()` in
   UI/transition.gd). The level shows only after six frames on the web (UI/HUD.gd), with
@@ -162,16 +165,18 @@ interface follow the list):
 
 Measured in headless Chrome on that laptop, in a new browser profile each time, at
 1280 × 720 and in phone emulation at 844 × 390: the opening warm-up's long frames add up to
-3.5 to 5.6 s (the longest 2.2 to 4.7 s). The first level started in a visit then stays
-under "Loading..." for 2.9 to 3.6 s (level 4: 4.2 to 4.4 s), 2.1 to 2.7 s longer than
+3.4 to 5.6 s (the longest 2.1 to 4.7 s). The first level started in a visit then stays
+under "Loading..." for 2.8 to 3.6 s (level 4: 4.2 to 4.4 s), 1.9 to 2.7 s longer than
 without levels/level_warm_up.gd (level 4: 1.3 to 1.7 s). Played on from there, each new
 level takes 0.19 to 0.35 s (level 4: 1.0 to 1.2 s, down from 2.0 to 2.7 s, as the first
 level compiled most of its shaders), and "Try again" 0.16 to 0.21 s, as before. At the
 release and the landing of each level's first two throws, no frame took 100 ms or more (the
-longest 63 ms), playing levels 1 to 8 in order or starting each from Levels. Before, those
-throws froze the picture for up to 0.40 s on levels 3 to 8, and for 0.11 to 0.12 s on
-level 1. Closing level 1's card no longer stalls (0.13 to 0.14 s before), the interface's
-own 2D programs link in under 1 ms, and the words show with a frame of 78 to 94 ms.
+longest 63 ms), playing levels 1 to 8 in order or starting each from Levels. Levels 1 and
+2 have one creature, which the first hit ends, so there the first throw also missed once.
+Before, those throws froze the picture for up to 0.40 s on levels 3 to 8, 0.26 s on level
+1 and 0.38 s on level 2. Closing level 1's card no longer stalls (0.13 to 0.14 s before),
+the interface's own 2D programs link in under 1 ms, and the words show with a frame of 78
+to 94 ms.
 
 **Re-check them after upgrading Godot**, or after adding lightmaps, 2D particles, or particle
 attractors or colliders: the patch matches Godot 4.7.2's shader sources.
@@ -183,13 +188,13 @@ attractors or colliders: the patch matches Godot 4.7.2's shader sources.
 | index.wasm | 39.5 MB | 6.9 MB (brotli) | 6.9 MB |
 | index.pck | 19.8 MB | 7.7 MB (brotli) | 7.7 MB |
 | index.js | 280 KB | 280 KB | 74 KB (compressed by Cloudflare) |
-| Page, icons, audio worklets, credits | 242 KB | 94 KB | 20 KB |
+| Page, icons, audio worklets, credits | 244 KB | 105 KB | 29 KB |
 | Cloudflare Web Analytics beacon | | | 11 KB |
-| **Total** | 59.8 MB | 15.0 MB | **14.7 MB** |
+| **Total** | 59.9 MB | 15.0 MB | **14.7 MB** |
 
-The page downloads as 7 KB (Cloudflare compresses it), the logo as 9.7 KB and the favicon as
-3.2 KB, each once. Engine files are cached for a year under their build id, so a repeat
-visit only checks the page and icons for changes.
+The page downloads as 8 KB (Cloudflare compresses it), the logo as 9.7 KB, the favicon as
+3.2 KB and the "Loading..." word as 8.5 KB, each once. Engine files are cached for a year
+under their build id, so a repeat visit only checks the page and icons for changes.
 
 ## Testing
 
