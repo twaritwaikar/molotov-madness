@@ -35,7 +35,10 @@ Desktop and Android builds keep their Forward+ look. The input changes apply eve
   and navy, which lights the floors (testing/camera.gd; without it they stayed black until a
   molotov burned), the levels' WorldEnvironment adds a dim ambient light and stronger glow
   (levels/world_environment.gd), the menu fades with depth fog instead of volumetric fog
-  (MainMenu.gd), and the rotating lights get a larger shadow bias.
+  (MainMenu.gd), and the rotating lights get a larger shadow bias. On touch screens, those
+  four red lights of level 4 cast no shadows: each shadowed light draws the level once more,
+  and without them the level ran about 38 % faster in phone emulation. Their light then
+  sweeps through the walls.
 - **Input (all platforms).** Touch screens get twin sticks: the left one moves, the right one
   aims, and letting go throws. Other devices use keyboard and mouse, or a gamepad whose right
   stick aims and throws the same way. `State.input_mode` tracks the device used last. The
