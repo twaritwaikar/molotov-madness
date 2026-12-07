@@ -1,15 +1,18 @@
 extends Node3D
 
+const MainMenuUI = preload("res://UI/main_menu_ui.gd")
+
 # Distance from the camera to the title, used to fade the sky with the fog fallback.
 const TITLE_DISTANCE = 5.7
+# Starting a level fades to Ink over this long, with "Loading..." (UI/fade_layer.gd).
+const START_FADE = 0.6
 
 var time_to_reveal = 1
-var time_to_close = 2
 var is_closing = false
 var basic_global_position_1
 var basic_global_position_2
-var prompt_mode = -1
 var fog_density = 1.0
+var ui: MainMenuUI
 
 func _ready():
 	basic_global_position_1 = $MESH/MeshInstance3D.global_position
@@ -24,12 +27,25 @@ func _ready():
 
 	$MESH/MeshInstance3D.show()
 	$MESH/MeshInstance3D2.show()
-	$MeshInstance3D3.show()
 	$MESH.show()
 	$MESH2.show()
 
+	ui = MainMenuUI.new()
+	ui.start_requested.connect(_start)
+	add_child(ui)
+	# The white reveal plays when the game opens, with the buttons fading in as it clears.
+	# Back from a level, the title is there as soon as the fade from a level lifts.
+	if State.menu_revealed:
+		time_to_reveal = 0
+		_set_fog_density(0.0, 0.0)
+	else:
+		ui.fade_in(time_to_reveal, 0.6)
+	State.menu_revealed = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	State.fader.reveal()
+
 func _process(delta):
-	_update_prompt()
 	time_to_reveal -= delta
 
 	if time_to_reveal < 0:
@@ -42,37 +58,13 @@ func _process(delta):
 	$MESH/MeshInstance3D2.global_position.x = basic_global_position_2.x + 0.02 * cos(time_to_reveal)
 	$MESH/MeshInstance3D2.global_position.y = basic_global_position_2.y + 0.02 * sin(time_to_reveal)
 
-	if(Input.is_action_just_pressed("start")):
-		_start()
-
+## Starts a level (0 is level 1) from a menu button: the start sound, then a fade to Ink.
+func _start(index: int):
 	if is_closing:
-		time_to_close -= delta
-		_set_fog_density(1.0 - pow(time_to_close, 2.0), delta)
-
-	if time_to_close < 0:
-		get_tree().change_scene_to_file("res://levels/level_1.tscn")
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		_start()
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_start()
-
-func _start():
-	if !is_closing and !$AudioStreamPlayer2.is_playing():
-		$AudioStreamPlayer2.play()
-	is_closing = true
-
-func _update_prompt():
-	if State.input_mode == prompt_mode:
 		return
-	prompt_mode = State.input_mode
-	var prompt = "SMASH ENTER OR CLICK TO CONTINUE"
-	if prompt_mode == State.InputMode.TOUCH:
-		prompt = "Touch to start"
-	elif prompt_mode == State.InputMode.GAMEPAD:
-		prompt = "SMASH START TO CONTINUE"
-	$MeshInstance3D3.mesh.text = "\n\n\n" + prompt
+	is_closing = true
+	$AudioStreamPlayer2.play()
+	State.start_level(index, START_FADE)
 
 # The white reveal and fade-out use volumetric fog. The Compatibility renderer (web) has
 # none, so there white depth fog follows the same density, eased like the volumetric

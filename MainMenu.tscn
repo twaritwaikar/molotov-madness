@@ -1,11 +1,10 @@
-[gd_scene load_steps=21 format=3 uid="uid://vxqq4mxrxfl3"]
+[gd_scene load_steps=16 format=3 uid="uid://vxqq4mxrxfl3"]
 
 [ext_resource type="Texture2D" uid="uid://d1c82o6iu2yjy" path="res://assets/images/6484259.jpg" id="1_rg2pq"]
 [ext_resource type="Script" path="res://MESH.gd" id="1_v6pwy"]
 [ext_resource type="Material" uid="uid://dvnt25y1gwxiw" path="res://assets/fire.tres" id="1_x6nkp"]
 [ext_resource type="Script" path="res://MainMenu.gd" id="1_xtlq6"]
 [ext_resource type="FontVariation" path="res://assets/fonts/display_font.tres" id="2_dn5sw"]
-[ext_resource type="Shader" path="res://misc/fire.gdshader" id="4_jt502"]
 [ext_resource type="AudioStream" uid="uid://hma5e322wfce" path="res://assets/music/metal-dark-matter-111451.mp3" id="7_jec1w"]
 [ext_resource type="AudioStream" uid="uid://c3hd1sxb5q76n" path="res://assets/sfx/throw_explosion_molotov.mp3" id="8_33joy"]
 [ext_resource type="AudioStream" uid="uid://cnjw0odgkkqjt" path="res://assets/sfx/molotov_madness.wav" id="8_064ok"]
@@ -48,34 +47,6 @@ font_size = 127
 pixel_size = 0.0072
 depth = 0.5
 
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_11mij"]
-noise_type = 3
-fractal_weighted_strength = 1.0
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_bgpyv"]
-in_3d_space = true
-noise = SubResource("FastNoiseLite_11mij")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_03eax"]
-render_priority = 0
-shader = ExtResource("4_jt502")
-shader_parameter/root_color = Vector4(1, 0.75, 0.3, 1)
-shader_parameter/tip_color = Vector4(1, 0.03, 0.001, 1)
-shader_parameter/fire_alpha = 1.0
-shader_parameter/fire_speed = Vector2(0, 1)
-shader_parameter/fire_aperture = 0.22
-shader_parameter/noise_tex = SubResource("NoiseTexture2D_bgpyv")
-
-[sub_resource type="TextMesh" id="TextMesh_er3f0"]
-material = SubResource("ShaderMaterial_03eax")
-text = "
-
-SMASH ENTER TO CONTINUE"
-font = ExtResource("2_dn5sw")
-font_size = 100
-pixel_size = 0.002375
-depth = 0.0
-
 [sub_resource type="QuadMesh" id="QuadMesh_ftb8h"]
 size = Vector2(1000, 1000)
 
@@ -105,10 +76,6 @@ skeleton = NodePath("../..")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.694792, 0)
 script = ExtResource("1_v6pwy")
 rot = -1
-
-[node name="MeshInstance3D3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.62, 0)
-mesh = SubResource("TextMesh_er3f0")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 5.668)
