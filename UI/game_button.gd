@@ -97,12 +97,21 @@ func set_sub_text(text: String):
 ## A key cap after the label ("Enter"), or none for an empty key.
 func set_key(key: String):
 	if _key_cap:
+		# Out of the row at once, so the label is centred again on the frame the cap goes.
+		_content.remove_child(_key_cap)
 		_key_cap.queue_free()
 		_key_cap = null
 	if not key.is_empty():
 		_key_cap = KeyCap.new(key, 18, UIKit.TEXT_2, Color(0.788, 0.831, 0.941, 0.6))
 		_content.add_child(_key_cap)
 	update_minimum_size()
+
+
+## Takes the key cap away but keeps the button as wide as it is, so the buttons beside it stay
+## where they are.
+func remove_key_keep_width():
+	custom_minimum_size.x = size.x
+	set_key("")
 
 
 ## Replaces the content with a column (a level tile: its number above its title).

@@ -112,8 +112,6 @@ func _build():
 			# process, and its own ui_left and ui_right, which A and D are in, moved the focus.
 			_nav.process_mode = Node.PROCESS_MODE_DISABLED
 		_nav.set_buttons(_buttons, _buttons[mini(selected, _buttons.size() - 1)])
-	if _time_bar:
-		_time_bar.visible = _counting
 
 
 func _build_win():
@@ -164,7 +162,8 @@ func _build_lose():
 	var again := GameButton.new("Try again", height)
 	var menu := GameButton.new("Menu", height)
 	if State.input_mode == State.InputMode.KEYBOARD_MOUSE:
-		again.set_key("Enter")
+		if _counting:
+			again.set_key("Enter")
 		menu.set_key("Esc")
 	again.pressed.connect(_try_again)
 	menu.pressed.connect(_go_to_menu)
@@ -266,6 +265,9 @@ func _make_time_bar() -> Control:
 
 
 func _draw_time_bar(bar: Control):
+	# Once the countdown stops, the bar draws nothing but keeps its place, so the hint stays put.
+	if not _counting:
+		return
 	var rect := Rect2(Vector2.ZERO, bar.size)
 	bar.draw_style_box(UIKit.box(Color(1, 1, 1, 0.18), Color(0, 0, 0, 0), 0, 3), rect)
 	var left := clampf((AUTO_AT - maxf(_elapsed, SHOW_AT)) / (AUTO_AT - SHOW_AT), 0.0, 1.0)
@@ -378,10 +380,11 @@ func _move_focus(direction: int):
 		return
 	_nav.select(_buttons[1] if direction > 0 else _buttons[0])
 	if _counting:
-		# Choosing stops the countdown for good.
+		# Choosing stops the countdown for good. Enter now picks whichever button is selected,
+		# so "Try again" loses its Enter cap, but not its width: the buttons stay put.
 		_counting = false
-		_time_bar.visible = false
 		_hint.text = _lose_hint()
+		_buttons[0].remove_key_keep_width()
 
 
 func _on_background_input(event: InputEvent):
